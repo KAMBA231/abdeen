@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ABDEENOLOGY Simulations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf2f5; --surface:#ffffff; --surface2:#f4f8f9; --ink:#122631; --muted:#5b7180;
+  --line:#d8e3e8; --teal:#0b7a75; --teal-d:#075e5a; --navy:#0c2b3e; --amber:#e89b1c;
+  --shadow:0 10px 30px rgba(12,43,62,.10); --radius:18px;
+  --chem:#7c3aed; --phys:#0b7a75; --bio:#2e9e4f; --earth:#c2611b; --math:#2563eb;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a151c;--surface:#12232e;--surface2:#162a37;--ink:#e9f3f7;--muted:#9db4c0;--line:#24404f;--teal:#2bb3ab;--teal-d:#2bb3ab;--navy:#0e3049;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:Sora,"IBM Plex Sans Arabic",sans-serif;margin:0}
+button,input{font:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:800;letter-spacing:.04em;font-size:15px}
+.brand small{display:block;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;letter-spacing:0;color:var(--muted);font-size:12px}
+.brand .mark{width:40px;height:40px;border-radius:12px;background:var(--navy);display:grid;place-items:center;flex:none}
+.lang{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 16px;border-radius:999px;font-weight:700;min-height:36px}
+.lang button.on{background:var(--teal);color:#fff}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c2b3e,#0d4258 60%,#0b6b66);color:#fff;border-radius:26px;padding:38px 34px 30px;box-shadow:var(--shadow)}
+.hero .rings{position:absolute;inset-inline-end:-70px;top:-90px;opacity:.5;pointer-events:none}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.12;max-width:640px;position:relative}
+.hero h1 em{font-style:normal;color:#ffc857}
+.hero p{color:#c9dde6;max-width:560px;line-height:1.75;margin:14px 0 22px;position:relative;font-size:16.5px}
+.search{position:relative;max-width:560px;display:flex;align-items:center;background:#fff;border-radius:14px;padding:4px 6px 4px 16px;gap:8px}
+[dir=rtl] .search{padding:4px 16px 4px 6px}
+.search svg{flex:none}
+.search input{flex:1;border:0;outline:0;background:transparent;color:#122631;font-size:16px;min-height:42px;min-width:0}
+.search .go{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:700;min-height:42px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative}
+.hero-stats span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 6px}
+.filters button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.filters button .dot{width:9px;height:9px;border-radius:50%}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.count-line{color:var(--muted);font-size:14px;margin:10px 2px 16px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card .art{height:148px;display:grid;place-items:center;position:relative}
+.card .art svg{width:104px;height:104px}
+.card .tag{position:absolute;top:12px;inset-inline-start:12px;color:#fff;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:18.5px}
+.card p{margin:0;color:var(--muted);line-height:1.65;font-size:14.5px;flex:1}
+.meta{display:flex;gap:14px;color:var(--muted);font-size:13px;font-weight:600}
+.play{margin-top:6px;background:var(--teal);color:#fff;border:0;border-radius:12px;font-weight:700;padding:11px;display:flex;align-items:center;justify-content:center;gap:8px}
+.play:hover{background:var(--teal-d)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:52px 16px;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);line-height:1.8}
+footer{margin-top:40px;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.8}
+/* sim view */
+.hidden{display:none!important}
+.back{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;margin:4px 0 16px}
+.sim-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.sim-head h2{font-size:clamp(24px,4vw,34px)}
+.sim-head .tag{color:#fff;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px}
+.sim-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.stage{background:var(--surface2);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.stage canvas{display:block;width:100%;height:auto}
+.stage svg{display:block;width:100%;height:auto}
+.controls h3{font-size:16px;margin-bottom:14px}
+.ctl{margin-bottom:18px}
+.ctl .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.ctl label{font-weight:700;font-size:14.5px}
+.ctl .val{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:13.5px;white-space:nowrap;direction:ltr}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;direction:ltr}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--teal) var(--fill,50%),var(--line) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--teal);margin-top:-10px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--teal)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--teal);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:19px;direction:ltr}
+.stat span{color:var(--muted);font-size:12.5px;font-weight:600}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:9px 16px;font-weight:700}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.challenge{margin-top:18px;background:linear-gradient(135deg,#fff7e6,#ffefc9);border:1.5px solid #f0cf8a;color:#5c430a;border-radius:var(--radius);padding:16px 18px;line-height:1.75}
+@media (prefers-color-scheme:dark){.challenge{background:#2c2410;border-color:#6b5518;color:#f3ddab}}
+.challenge b{display:block;margin-bottom:3px;font-family:Sora,"IBM Plex Sans Arabic",sans-serif}
+.how{color:var(--muted);line-height:1.75;font-size:14.5px;margin:14px 2px 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px}
+.presets button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;min-height:36px}
+/* pH */
+.beaker-wrap{display:flex;flex-direction:column;align-items:center;padding:26px 16px 18px;gap:16px}
+.beaker{width:190px;height:220px;border:5px solid var(--muted);border-top:0;border-radius:0 0 26px 26px;position:relative;overflow:hidden;background:rgba(255,255,255,.25)}
+.beaker .liquid{position:absolute;left:0;right:0;bottom:0;height:68%;transition:background .25s}
+.beaker .bubble{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);animation:rise 3s infinite ease-in}
+@keyframes rise{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
+.ph-big{font-family:Sora,sans-serif;font-size:44px;font-weight:800;direction:ltr}
+.ph-class{font-weight:700;font-size:17px}
+.ph-scale{height:26px;border-radius:9px;background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#9ccc65,#43a047,#00acc1,#1e88e5,#5e35b1,#8e24aa);position:relative;margin:6px 2px 2px}
+.ph-marker{position:absolute;top:-6px;width:6px;height:38px;background:var(--ink);border-radius:3px;transform:translateX(-50%);transition:left .15s}
+.ph-ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;font-weight:700;direction:ltr;padding:0 1px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.ex-chips span{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.ex-chips span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* float tank */
+.tank{position:relative;height:360px;background:linear-gradient(180deg,var(--surface2) 0 70px,#bfe6f2 70px,#7cc4de 100%);overflow:hidden}
+@media (prefers-color-scheme:dark){.tank{background:linear-gradient(180deg,var(--surface2) 0 70px,#17455c 70px,#0f3a52 100%)}}
+.tank .waterline{position:absolute;left:0;right:0;top:64px;height:10px;background:rgba(255,255,255,.65);border-radius:50%}
+.tank .obj{position:absolute;left:50%;width:96px;height:74px;margin-left:-48px;border-radius:14px;background:linear-gradient(135deg,#f2a541,#d97c16);color:#fff;display:grid;place-items:center;font-weight:800;direction:ltr;transition:top .7s cubic-bezier(.34,1.3,.5,1);box-shadow:0 8px 18px rgba(0,0,0,.18);text-align:center;padding:4px;font-size:14px}
+.tank .depth{position:absolute;inset-inline-end:12px;top:78px;color:#0d4a63;font-size:12.5px;font-weight:700;writing-mode:vertical-rl}
+@media (prefers-color-scheme:dark){.tank .depth{color:#a8d4e8}}
+@media (max-width:860px){.sim-layout{grid-template-columns:1fr}.hero{padding:28px 20px 24px}}
+@media (max-width:480px){.grid{grid-template-columns:1fr}.brand{font-size:13.5px}.search .go{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="1.9" stroke-linecap="round"><path d="M10 3h4M11 3v5.2L5.6 17a2.4 2.4 0 0 0 2.1 3.6h8.6A2.4 2.4 0 0 0 18.4 17L13 8.2V3"/><path d="M8.2 14h7.6" stroke="#2bb3ab"/><circle cx="10.6" cy="17.4" r=".6" fill="#ffc857"/><circle cx="13.6" cy="16" r=".6" fill="#ffc857"/></svg></span>
+      <span>ABDEENOLOGY<small data-en="Interactive science simulations" data-ar="محاكاة علمية تفاعلية">Interactive science simulations</small></span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langEn" class="on" type="button">English</button>
+      <button id="langAr" type="button">العربية</button>
+    </div>
+  </header>
+
+  <div id="homeView">
+    <section class="hero">
+      <svg class="rings" width="340" height="340" viewBox="0 0 340 340" fill="none" aria-hidden="true"><circle cx="170" cy="170" r="70" stroke="#ffc857" stroke-width="1.5"/><circle cx="170" cy="170" r="118" stroke="#2bb3ab" stroke-width="1.5"/><circle cx="170" cy="170" r="162" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="170" cy="52" r="7" fill="#ffc857"/><circle cx="288" cy="170" r="6" fill="#2bb3ab"/><circle cx="66" cy="262" r="5" fill="#fff"/></svg>
+      <h1 data-en-html="Science you can <em>touch, test</em> and play with" data-ar-html="علوم <em>تلمسها وتجرّبها</em> بنفسك">Science you can <em>touch, test</em> and play with</h1>
+      <p data-en="Eight hands-on simulations for the classroom and home. Move the sliders, watch what changes, and discover the rule behind every phenomenon — in English or Arabic." data-ar="ثماني محاكاة تفاعلية للفصل والبيت. حرّك المنزلقات، وراقب ما يتغيّر، واكتشف القاعدة وراء كل ظاهرة — بالعربية أو الإنجليزية.">Eight hands-on simulations for the classroom and home. Move the sliders, watch what changes, and discover the rule behind every phenomenon — in English or Arabic.</p>
+      <form class="search" id="searchForm">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b7180" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" data-en-ph="Search simulations… e.g. density, pH, circuit" data-ar-ph="ابحث في المحاكاة… مثل: الكثافة، الحموضة، الدائرة" placeholder="Search simulations… e.g. density, pH, circuit">
+        <button class="go" type="submit" data-en="Search" data-ar="ابحث">Search</button>
+      </form>
+      <div class="hero-stats">
+        <span data-en="8 playable simulations" data-ar="٨ محاكاة قابلة للعب">8 playable simulations</span>
+        <span data-en="5 subjects" data-ar="٥ مواد علمية">5 subjects</span>
+        <span data-en="Arabic + English" data-ar="عربي + إنجليزي">Arabic + English</span>
+        <span data-en="No sign-up needed" data-ar="بدون تسجيل">No sign-up needed</span>
+      </div>
+    </section>
+
+    <nav class="filters" id="filters" aria-label="Subjects"></nav>
+    <p class="count-line" id="countLine"></p>
+    <main class="grid" id="grid"></main>
+    <footer data-en="ABDEENOLOGY Simulations — original interactive activities designed for science teaching." data-ar="محاكاة ABDEENOLOGY — أنشطة تفاعلية أصلية مصممة لتدريس العلوم.">ABDEENOLOGY Simulations — original interactive activities designed for science teaching.</footer>
+  </div>
+
+  <div id="simView" class="hidden">
+    <button class="back" id="backBtn" type="button"></button>
+    <div class="sim-head"><h2 id="simTitle"></h2><span class="tag" id="simTag"></span></div>
+
+    <!-- 1 Reaction Rate -->
+    <section class="sim-panel hidden" data-sim="reaction">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage"><canvas id="rxCanvas" width="680" height="350"></canvas></div>
+          <div class="stage" style="margin-top:12px"><canvas id="rxGraph" width="680" height="150"></canvas></div>
+          <div class="stats">
+            <div class="stat"><b id="rxRate">0</b><span data-en="Collisions / sec" data-ar="تصادم / ثانية">Collisions / sec</span></div>
+            <div class="stat"><b id="rxProducts">0</b><span data-en="Products formed" data-ar="نواتج تكوّنت">Products formed</span></div>
+            <div class="stat"><b id="rxSpeed">×1.0</b><span data-en="Particle speed" data-ar="سرعة الجسيمات">Particle speed</span></div>
+          </div>
+          <p class="how" data-en="Teal and amber particles must collide to react. A purple flash marks a successful collision that forms a product." data-ar="يجب أن تتصادم الجسيمات الخضراء والبرتقالية لكي تتفاعل. الوميض البنفسجي يعني تصادمًا ناجحًا كوّن ناتجًا."></p>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="rxTemp" data-en="Temperature" data-ar="درجة الحرارة">Temperature</label><span class="val" id="rxTempVal"></span></div>
+          <input type="range" id="rxTemp" min="5" max="95" step="1" value="35"></div>
+          <div class="ctl"><div class="row"><label for="rxConc" data-en="Concentration (particles)" data-ar="التركيز (عدد الجسيمات)">Concentration</label><span class="val" id="rxConcVal"></span></div>
+          <input type="range" id="rxConc" min="10" max="64" step="2" value="32"></div>
+          <div class="btn-row"><button class="btn" type="button" data-reset="reaction"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 pH -->
+    <section class="sim-panel hidden" data-sim="ph">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage beaker-wrap">
+            <div style="text-align:center"><div class="ph-big" id="phBig">pH 7.0</div><div class="ph-class" id="phClass"></div></div>
+            <div class="beaker"><div class="liquid" id="phLiquid"></div></div>
+            <div style="width:100%">
+              <div class="ph-scale"><div class="ph-marker" id="phMarker"></div></div>
+              <div class="ph-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span></div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="phH">10⁻⁷</b><span>[H⁺] mol/L</span></div>
+            <div class="stat"><b id="phOH">10⁻⁷</b><span>[OH⁻] mol/L</span></div>
+            <div class="stat"><b id="phExample">—</b><span data-en="Closest example" data-ar="أقرب مثال">Closest example</span></div>
+          </div>
+          <div class="ex-chips" id="phChips"></div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="phSlider" data-en="pH value" data-ar="قيمة الرقم الهيدروجيني">pH value</label><span class="val" id="phVal"></span></div>
+          <input type="range" id="phSlider" min="0" max="14" step="0.1" value="7"></div>
+          <p class="how" data-en="Each step on the pH scale means ten times more (or fewer) hydrogen ions. Moving from pH 6 to pH 3 makes a solution 1,000 times more acidic." data-ar="كل خطوة على مقياس pH تعني عشرة أضعاف أيونات الهيدروجين. الانتقال من pH 6 إلى pH 3 يجعل المحلول أكثر حموضة بمقدار ١٠٠٠ مرة."></p>
+          <div class="btn-row" style="margin-top:14px"><button class="btn" type="button" data-reset="ph"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Float or Sink -->
+    <section class="sim-panel hidden" data-sim="float">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage tank" id="tank">
+            <div class="waterline"></div>
+            <div class="obj" id="floatObj">0.60<br>g/cm³</div>
+            <div class="depth" data-en="water density = 1.00 g/cm³" data-ar="كثافة الماء = 1.00 جم/سم³">water density = 1.00 g/cm³</div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="floatVerdict">—</b><span data-en="Result" data-ar="النتيجة">Result</span></div>
+            <div class="stat"><b id="floatSub">0%</b><span data-en="Submerged" data-ar="الجزء المغمور">Submerged</span></div>
+            <div class="stat"><b id="floatCompare">—</b><span data-en="Compared with water" data-ar="مقارنة بالماء">Compared with water</span></div>
+          </div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="floatDensity" data-en="Object density" data-ar="كثافة الجسم">Object density</label><span class="val" id="floatVal"></span></div>
+          <input type="range" id="floatDensity" min="0.1" max="2.2" step="0.01" value="0.6"></div>
+          <p class="how" style="margin:0 0 10px" data-en="Try a real material:" data-ar="جرّب مادة حقيقية:">Try a real material:</p>
+          <div class="presets" id="floatPresets"></div>
+          <p class="how" data-en="An object floats when its density is less than water's. The fraction under water equals its density divided by 1.00." data-ar="يطفو الجسم عندما تكون كثافته أقل من كثافة الماء. والجزء المغمور منه يساوي كثافته مقسومة على 1.00."></p>
+          <div class="btn-row" style="margin-top:14px"><button class="btn" type="button" data-reset="float"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Circuit -->
+    <section class="sim-panel hidden" data-sim="circuit">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage">
+            <svg id="circuitSvg" viewBox="0 0 680 370" role="img" aria-label="Electric circuit">
+              <circle id="bulbGlow" cx="340" cy="78" r="58" fill="#ffd54f" opacity="0.25"/>
+              <path d="M120 78 H286 M394 78 H560 V292 H120 V78" fill="none" stroke="#8aa5b3" stroke-width="5" stroke-linejoin="round"/>
+              <g id="electrons"></g>
+              <!-- battery -->
+              <g stroke-linecap="round"><line x1="104" y1="168" x2="136" y2="168" stroke="#122631" stroke-width="6"/><line x1="112" y1="184" x2="128" y2="184" stroke="#122631" stroke-width="10"/></g>
+              <text x="86" y="160" font-size="17" font-weight="700" fill="currentColor">+</text>
+              <text x="88" y="206" font-size="17" font-weight="700" fill="currentColor">−</text>
+              <text id="batteryLabel" x="120" y="228" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">6 V</text>
+              <!-- bulb -->
+              <circle cx="340" cy="78" r="40" fill="rgba(255,213,79,.14)" stroke="#8aa5b3" stroke-width="4"/>
+              <path id="filament" d="M318 92 L330 64 L340 86 L350 64 L362 92" fill="none" stroke="#e89b1c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- resistor -->
+              <rect x="292" y="272" width="96" height="40" rx="8" fill="#f4f8f9" stroke="#8aa5b3" stroke-width="4"/>
+              <path d="M302 292 l10-12 12 24 12-24 12 24 12-24 10 12" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/>
+              <text id="resistorLabel" x="340" y="338" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">20 Ω</text>
+              <!-- switch -->
+              <circle cx="560" cy="196" r="6" fill="#122631"/><circle cx="560" cy="238" r="6" fill="#122631"/>
+              <line id="switchArm" x1="560" y1="238" x2="560" y2="196" stroke="#0b7a75" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="cktI">0 A</b><span data-en="Current  I = V ÷ R" data-ar="التيار  I = V ÷ R">Current I = V ÷ R</span></div>
+            <div class="stat"><b id="cktP">0 W</b><span data-en="Power  P = V × I" data-ar="القدرة  P = V × I">Power P = V × I</span></div>
+            <div class="stat"><b id="cktBright">0%</b><span data-en="Bulb brightness" data-ar="سطوع المصباح">Bulb brightness</span></div>
+          </div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="cktV" data-en="Battery voltage" data-ar="جهد البطارية">Battery voltage</label><span class="val" id="cktVVal"></span></div>
+          <input type="range" id="cktV" min="0" max="12" step="0.5" value="6"></div>
+          <div class="ctl"><div class="row"><label for="cktR" data-en="Resistance" data-ar="المقاومة">Resistance</label><span class="val" id="cktRVal"></span></div>
+          <input type="range" id="cktR" min="2" max="100" step="1" value="20"></div>
+          <div class="btn-row">
+            <button class="btn primary on" type="button" id="cktSwitch"></button>
+            <button class="btn" type="button" data-reset="circuit"></button>
+          </div>
+          <p class="how" data-en="Ohm's law: current grows with voltage and shrinks with resistance. Watch the moving charges speed up as current rises." data-ar="قانون أوم: يزداد التيار بزيادة الجهد ويقل بزيادة المقاومة. راقب الشحنات المتحركة تسرع كلما زاد التيار."></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Pendulum -->
+    <section class="sim-panel hidden" data-sim="pendulum">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage">
+            <svg viewBox="0 0 680 400" role="img" aria-label="Pendulum">
+              <line x1="240" y1="34" x2="440" y2="34" stroke="#8aa5b3" stroke-width="8" stroke-linecap="round"/>
+              <g id="pendGroup">
+                <line id="pendRod" x1="340" y1="34" x2="340" y2="250" stroke="#5b7180" stroke-width="4"/>
+                <circle id="pendBob" cx="340" cy="262" r="27" fill="#0b7a75"/>
+                <circle id="pendBobHi" cx="330" cy="252" r="8" fill="rgba(255,255,255,.55)"/>
+              </g>
+              <circle cx="340" cy="34" r="8" fill="#122631"/>
+            </svg>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="pendT">—</b><span data-en="Period (one swing)" data-ar="الزمن الدوري (اهتزازة كاملة)">Period</span></div>
+            <div class="stat"><b id="pendF">—</b><span data-en="Frequency" data-ar="التردد">Frequency</span></div>
+            <div class="stat"><b id="pendSwings">0</b><span data-en="Swings counted" data-ar="اهتزازات معدودة">Swings counted</span></div>
+          </div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="pendL" data-en="String length" data-ar="طول الخيط">String length</label><span class="val" id="pendLVal"></span></div>
+          <input type="range" id="pendL" min="0.3" max="2" step="0.05" value="1"></div>
+          <div class="ctl"><div class="row"><label for="pendG" data-en="Gravity" data-ar="الجاذبية">Gravity</label><span class="val" id="pendGVal"></span></div>
+          <input type="range" id="pendG" min="1.6" max="24.8" step="0.1" value="9.8"></div>
+          <div class="presets" id="pendPresets"></div>
+          <div class="btn-row"><button class="btn" type="button" data-reset="pendulum"></button></div>
+          <p class="how" data-en="Period T = 2π√(L ÷ g). Only length and gravity matter — the mass of the bob does not change the timing." data-ar="الزمن الدوري T = 2π√(L ÷ g). الطول والجاذبية فقط هما المؤثران — كتلة الكرة لا تغيّر التوقيت."></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Ecosystem -->
+    <section class="sim-panel hidden" data-sim="ecosystem">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage"><canvas id="ecoCanvas" width="680" height="330"></canvas></div>
+          <div class="stats">
+            <div class="stat"><b id="ecoGrass" style="color:#2e9e4f">60</b><span data-en="Grass" data-ar="العشب">Grass</span></div>
+            <div class="stat"><b id="ecoRabbits" style="color:#e89b1c">25</b><span data-en="Rabbits" data-ar="الأرانب">Rabbits</span></div>
+            <div class="stat"><b id="ecoFoxes" style="color:#d64545">8</b><span data-en="Foxes" data-ar="الثعالب">Foxes</span></div>
+            <div class="stat"><b id="ecoYear">0</b><span data-en="Seasons passed" data-ar="فصول مرّت">Seasons passed</span></div>
+          </div>
+          <p class="how" id="ecoStatus"></p>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Starting populations" data-ar="الأعداد الابتدائية">Starting populations</h3>
+          <div class="ctl"><div class="row"><label for="ecoGrassIn" data-en="Grass" data-ar="العشب">Grass</label><span class="val" id="ecoGrassVal"></span></div>
+          <input type="range" id="ecoGrassIn" min="10" max="100" step="1" value="60"></div>
+          <div class="ctl"><div class="row"><label for="ecoRabbitsIn" data-en="Rabbits" data-ar="الأرانب">Rabbits</label><span class="val" id="ecoRabbitsVal"></span></div>
+          <input type="range" id="ecoRabbitsIn" min="2" max="60" step="1" value="25"></div>
+          <div class="ctl"><div class="row"><label for="ecoFoxesIn" data-en="Foxes" data-ar="الثعالب">Foxes</label><span class="val" id="ecoFoxesVal"></span></div>
+          <input type="range" id="ecoFoxesIn" min="0" max="30" step="1" value="8"></div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="ecoRun"></button>
+            <button class="btn" type="button" data-reset="ecosystem"></button>
+          </div>
+          <p class="how" data-en="Rabbits eat grass, foxes hunt rabbits. Changing one population ripples through the whole food chain." data-ar="الأرانب تأكل العشب، والثعالب تصطاد الأرانب. تغيير عدد واحد ينتشر أثره في السلسلة الغذائية كلها."></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Seasons -->
+    <section class="sim-panel hidden" data-sim="seasons">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage">
+            <svg viewBox="0 0 680 380" role="img" aria-label="Earth tilt and seasons">
+              <g stroke="#e89b1c" stroke-width="4" stroke-linecap="round">
+                <line x1="30" y1="90" x2="215" y2="118"/><line x1="22" y1="190" x2="212" y2="190"/><line x1="30" y1="290" x2="215" y2="262"/>
+              </g>
+              <circle cx="52" cy="190" r="34" fill="#ffc857"/>
+              <g id="earthGroup">
+                <circle cx="400" cy="190" r="118" fill="#3a9ad9"/>
+                <path d="M330 120 q40-34 78-8 q30 20 6 44 q-44 20-84-6z" fill="#2e9e4f"/>
+                <path d="M356 236 q48-16 74 14 q-6 38-46 34 q-38-8-28-48z" fill="#2e9e4f"/>
+                <path d="M400 72 a118 118 0 0 1 0 236z" fill="rgba(10,30,50,.38)"/>
+                <line x1="282" y1="190" x2="518" y2="190" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/>
+                <line id="earthAxis" x1="400" y1="42" x2="400" y2="338" stroke="#d64545" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="400" cy="190" r="6" fill="#fff"/>
+              </g>
+              <text id="northLabel" x="452" y="86" font-size="16" font-weight="700" fill="currentColor">N</text>
+              <text id="southLabel" x="452" y="306" font-size="16" font-weight="700" fill="currentColor">S</text>
+            </svg>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="seaNorth">—</b><span data-en="Northern season" data-ar="فصل الشمال">Northern season</span></div>
+            <div class="stat"><b id="seaSouth">—</b><span data-en="Southern season" data-ar="فصل الجنوب">Southern season</span></div>
+            <div class="stat"><b id="seaDayN">—</b><span data-en="Day length at 40°N" data-ar="طول النهار عند 40° شمالًا">Day length 40°N</span></div>
+            <div class="stat"><b id="seaDayS">—</b><span data-en="Day length at 40°S" data-ar="طول النهار عند 40° جنوبًا">Day length 40°S</span></div>
+          </div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="seaTilt" data-en="Axis tilt" data-ar="ميل المحور">Axis tilt</label><span class="val" id="seaTiltVal"></span></div>
+          <input type="range" id="seaTilt" min="0" max="40" step="0.5" value="23.5"></div>
+          <div class="ctl"><div class="row"><label for="seaMonth" data-en="Month" data-ar="الشهر">Month</label><span class="val" id="seaMonthVal"></span></div>
+          <input type="range" id="seaMonth" min="1" max="12" step="1" value="6"></div>
+          <div class="btn-row"><button class="btn" type="button" data-reset="seasons"></button></div>
+          <p class="how" data-en="Seasons come from Earth's tilted axis, not from its distance to the Sun. Set the tilt to 0° and the seasons disappear." data-ar="الفصول سببها ميل محور الأرض، لا بُعدها عن الشمس. اجعل الميل صفرًا وستختفي الفصول."></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Slope -->
+    <section class="sim-panel hidden" data-sim="slope">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="stage"><canvas id="slopeCanvas" width="680" height="440"></canvas></div>
+          <div class="stats">
+            <div class="stat"><b id="slopeEq">y = x</b><span data-en="Equation" data-ar="المعادلة">Equation</span></div>
+            <div class="stat"><b id="slopeDir">—</b><span data-en="Direction" data-ar="الاتجاه">Direction</span></div>
+            <div class="stat"><b id="slopeAt2">—</b><span data-en="Value at x = 2" data-ar="القيمة عند x = 2">Value at x = 2</span></div>
+          </div>
+        </div>
+        <div class="panel controls">
+          <h3 data-en="Controls" data-ar="التحكم">Controls</h3>
+          <div class="ctl"><div class="row"><label for="slopeM" data-en="Slope (m)" data-ar="الميل (m)">Slope (m)</label><span class="val" id="slopeMVal"></span></div>
+          <input type="range" id="slopeM" min="-3" max="3" step="0.25" value="1"></div>
+          <div class="ctl"><div class="row"><label for="slopeB" data-en="Y-intercept (b)" data-ar="المقطع الصادي (b)">Y-intercept (b)</label><span class="val" id="slopeBVal"></span></div>
+          <input type="range" id="slopeB" min="-5" max="5" step="0.5" value="0"></div>
+          <div class="btn-row"><button class="btn" type="button" data-reset="slope"></button></div>
+          <p class="how" data-en="Slope is rise over run: how much y changes when x grows by 1. The amber triangle shows one step of run and the matching rise." data-ar="الميل هو الارتفاع على الامتداد: كم تتغير y عندما تزيد x بمقدار ١. المثلث البرتقالي يوضح خطوة واحدة والارتفاع المقابل لها."></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="challenge"><b id="challengeTitle"></b><span id="challengeText"></span></div>
+  </div>
+</div>
+<script>
+"use strict";
+var lang = "en";
+var SUBJECTS = {
+  all:{en:"All subjects",ar:"كل المواد",color:"#0c2b3e"},
+  chemistry:{en:"Chemistry",ar:"الكيمياء",color:"#7c3aed"},
+  physics:{en:"Physics",ar:"الفيزياء",color:"#0b7a75"},
+  biology:{en:"Biology",ar:"الأحياء",color:"#2e9e4f"},
+  earth:{en:"Earth Science",ar:"علوم الأرض",color:"#c2611b"},
+  math:{en:"Math",ar:"الرياضيات",color:"#2563eb"}
+};
+var SIMS = [
+ {id:"reaction",subject:"chemistry",grade:{en:"Grades 7–10",ar:"الصفوف ٧–١٠"},mins:8,
+  title:{en:"Reaction Rate Lab",ar:"مختبر سرعة التفاعل"},
+  desc:{en:"Heat it up, add more particles, and watch collisions turn reactants into products on a live graph.",ar:"سخّن المحلول وزد عدد الجسيمات، وراقب التصادمات تحوّل المتفاعلات إلى نواتج على رسم حي."},
+  challenge:{en:"Double the rate without touching the temperature. Which slider did you use, and why does it work?",ar:"ضاعف سرعة التفاعل دون لمس درجة الحرارة. أي منزلق استخدمت، ولماذا نجح؟"},
+  keys:"reaction rate temperature concentration particles collision kinetics سرعة تفاعل حرارة تركيز جسيمات تصادم"},
+ {id:"ph",subject:"chemistry",grade:{en:"Grades 6–10",ar:"الصفوف ٦–١٠"},mins:6,
+  title:{en:"pH Scale Explorer",ar:"مستكشف مقياس الحموضة"},
+  desc:{en:"Slide from battery acid to drain cleaner and see the colour, the ions, and everyday examples at every step.",ar:"تنقّل من حمض البطارية إلى منظف المصارف، وشاهد اللون والأيونات وأمثلة من الحياة اليومية عند كل خطوة."},
+  challenge:{en:"Find lemon juice, then move exactly 3 steps more alkaline. What example did you land on?",ar:"ابحث عن عصير الليمون، ثم تحرّك ٣ خطوات بالضبط نحو القلوية. على أي مثال وصلت؟"},
+  keys:"ph acid base alkaline lemon scale حموضة حمض قاعدة قلوي ليمون مقياس"},
+ {id:"float",subject:"physics",grade:{en:"Grades 4–8",ar:"الصفوف ٤–٨"},mins:6,
+  title:{en:"Float or Sink?",ar:"يطفو أم يغوص؟"},
+  desc:{en:"Change an object's density and drop it in the tank. Predict first — then test wood, ice, plastic and stone.",ar:"غيّر كثافة الجسم وأسقطه في الحوض. توقّع أولًا — ثم اختبر الخشب والجليد والبلاستيك والحجر."},
+  challenge:{en:"Make exactly half the block sit under water. What density did you need, and what does that tell you?",ar:"اجعل نصف المكعب بالضبط تحت الماء. ما الكثافة التي احتجتها، وماذا يخبرك ذلك؟"},
+  keys:"density float sink buoyancy water كثافة طفو غوص ماء"},
+ {id:"circuit",subject:"physics",grade:{en:"Grades 6–10",ar:"الصفوف ٦–١٠"},mins:8,
+  title:{en:"Circuit Builder",ar:"بانِي الدوائر الكهربائية"},
+  desc:{en:"Set the voltage and resistance, flip the switch, and watch current, power and bulb brightness obey Ohm's law.",ar:"اضبط الجهد والمقاومة، وأغلق المفتاح، وراقب التيار والقدرة وسطوع المصباح يتبعون قانون أوم."},
+  challenge:{en:"Get the bulb to about 50% brightness two different ways. What stayed the same in both?",ar:"اجعل سطوع المصباح حوالي ٥٠٪ بطريقتين مختلفتين. ما الذي بقي ثابتًا في الحالتين؟"},
+  keys:"circuit voltage resistance current ohm bulb electricity دائرة جهد مقاومة تيار أوم مصباح كهرباء"},
+ {id:"pendulum",subject:"physics",grade:{en:"Grades 5–9",ar:"الصفوف ٥–٩"},mins:6,
+  title:{en:"Pendulum Lab",ar:"مختبر البندول"},
+  desc:{en:"Stretch the string or move to the Moon. Time each swing and find what really controls the period.",ar:"أطل الخيط أو انتقل إلى القمر. وقّت كل اهتزازة واكتشف ما يتحكم فعلًا في الزمن الدوري."},
+  challenge:{en:"Make the period exactly 2 seconds on Earth. How long must the string be?",ar:"اجعل الزمن الدوري ثانيتين بالضبط على الأرض. كم يجب أن يكون طول الخيط؟"},
+  keys:"pendulum period gravity swing بندول زمن دوري جاذبية اهتزاز"},
+ {id:"ecosystem",subject:"biology",grade:{en:"Grades 5–9",ar:"الصفوف ٥–٩"},mins:9,
+  title:{en:"Food Chain Balance",ar:"توازن السلسلة الغذائية"},
+  desc:{en:"Grass, rabbits and foxes in one meadow. Change the starting numbers and watch populations rise and crash.",ar:"عشب وأرانب وثعالب في مرج واحد. غيّر الأعداد الابتدائية وراقب المجموعات ترتفع وتنهار."},
+  challenge:{en:"Start with zero foxes. What happens to the rabbits — and then to the grass?",ar:"ابدأ بصفر ثعالب. ماذا يحدث للأرانب — ثم ماذا يحدث للعشب؟"},
+  keys:"ecosystem food chain rabbits foxes population biology نظام بيئي سلسلة غذائية أرانب ثعالب"},
+ {id:"seasons",subject:"earth",grade:{en:"Grades 4–8",ar:"الصفوف ٤–٨"},mins:7,
+  title:{en:"Why Seasons Happen",ar:"لماذا تحدث الفصول؟"},
+  desc:{en:"Tilt Earth's axis and travel through the year to see why the two hemispheres get opposite seasons.",ar:"أمِل محور الأرض وسافر عبر السنة لترى لماذا يحصل نصفا الكرة على فصلين متعاكسين."},
+  challenge:{en:"Set the tilt to 0°. What happens to day length in June versus December?",ar:"اجعل الميل صفرًا. ماذا يحدث لطول النهار في يونيو مقارنة بديسمبر؟"},
+  keys:"seasons earth tilt axis sun summer winter فصول أرض ميل محور شمس صيف شتاء"},
+ {id:"slope",subject:"math",grade:{en:"Grades 7–10",ar:"الصفوف ٧–١٠"},mins:6,
+  title:{en:"Slope Explorer",ar:"مستكشف الميل"},
+  desc:{en:"Steepen, flatten and shift a straight line. See how slope and intercept rewrite the equation y = mx + b.",ar:"اجعل الخط أكثر انحدارًا أو انبساطًا أو أزحه. وشاهد كيف يعيد الميل والمقطع كتابة المعادلة y = mx + b."},
+  challenge:{en:"Draw a line that passes through (2, 5) with a negative slope. What are your m and b?",ar:"ارسم خطًا يمر بالنقطة (2, 5) وبميل سالب. ما قيمتا m و b لديك؟"},
+  keys:"slope graph line equation intercept math ميل رسم خط معادلة مقطع رياضيات"}
+];
+var STR = {
+  back:{en:"← All simulations",ar:"كل المحاكاة ←"},
+  play:{en:"▶ Play simulation",ar:"▶ ابدأ المحاكاة"},
+  reset:{en:"↺ Reset",ar:"↺ إعادة تعيين"},
+  challenge:{en:"Try this challenge",ar:"جرّب هذا التحدي"},
+  minutes:{en:"min",ar:"دقائق"},
+  showing:function(n){return lang==="ar" ? ("عرض " + n + " من " + SIMS.length + " محاكاة") : ("Showing " + n + " of " + SIMS.length + " simulations");},
+  empty:{en:"No simulations match your search yet. Try another word, or clear the subject filter.",ar:"لا توجد محاكاة تطابق بحثك بعد. جرّب كلمة أخرى، أو ألغِ تصفية المادة."}
+};
+function $(id){return document.getElementById(id);}
+function t(o){return o[lang];}
+function fmt(n,d){return Number(n).toFixed(d===undefined?2:d);}
+
+var ART = {
+ reaction:'<circle cx="34" cy="38" r="13" fill="#0b7a75"/><circle cx="66" cy="30" r="10" fill="#e89b1c"/><circle cx="58" cy="62" r="14" fill="#7c3aed"/><circle cx="28" cy="70" r="8" fill="#e89b1c"/><path d="M44 44l8 8M60 42l-3 8" stroke="#5b7180" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>',
+ ph:'<path d="M38 14h24M43 14v24L28 74a8 8 0 0 0 7 12h30a8 8 0 0 0 7-12L57 38V14" fill="none" stroke="#5b7180" stroke-width="5" stroke-linecap="round"/><path d="M34 62h32l6 12a8 8 0 0 1-7 12H35a8 8 0 0 1-7-12z" fill="#43a047"/><circle cx="45" cy="72" r="3.5" fill="#fff" opacity=".7"/><circle cx="56" cy="66" r="2.6" fill="#fff" opacity=".7"/>',
+ float:'<rect x="14" y="46" width="72" height="42" rx="8" fill="#7cc4de"/><path d="M14 52q9-7 18 0t18 0 18 0 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="34" y="26" width="32" height="30" rx="6" fill="#f2a541"/><rect x="34" y="26" width="32" height="9" rx="4" fill="#d97c16"/>',
+ circuit:'<circle cx="50" cy="42" r="24" fill="#ffd54f"/><path d="M40 54l6-16 5 12 5-12 6 16" fill="none" stroke="#b26a00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 68h16M44 76h12M47 84h6" stroke="#5b7180" stroke-width="4" stroke-linecap="round"/><path d="M14 22l8-6M86 22l-8-6M50 8v8" stroke="#e89b1c" stroke-width="4" stroke-linecap="round"/>',
+ pendulum:'<line x1="24" y1="14" x2="76" y2="14" stroke="#5b7180" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="14" x2="70" y2="66" stroke="#5b7180" stroke-width="3.5"/><line x1="50" y1="14" x2="34" y2="70" stroke="#b9cbd4" stroke-width="3" stroke-dasharray="4 5"/><circle cx="72" cy="74" r="13" fill="#0b7a75"/><circle cx="32" cy="78" r="9" fill="#b9cbd4"/>',
+ ecosystem:'<path d="M50 86V48" stroke="#2e9e4f" stroke-width="5" stroke-linecap="round"/><path d="M50 52C36 52 28 42 28 28c14 0 22 9 22 24zM50 44c0-14 8-22 22-22 0 14-8 22-22 22z" fill="#43b581"/><path d="M18 88q8-8 16 0t16 0 16 0 16 0" fill="none" stroke="#2e9e4f" stroke-width="4" stroke-linecap="round"/>',
+ seasons:'<circle cx="50" cy="52" r="32" fill="#3a9ad9"/><path d="M30 38q14-12 28-3 8 8-3 13-16 5-25-10zM42 68q16-6 24 5-3 11-15 9-11-3-9-14z" fill="#2e9e4f"/><line x1="64" y1="8" x2="36" y2="96" stroke="#d64545" stroke-width="4" stroke-linecap="round"/><circle cx="88" cy="18" r="8" fill="#ffc857"/>',
+ slope:'<path d="M16 10v74h74" fill="none" stroke="#5b7180" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="78" x2="84" y2="24" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><path d="M44 58h20V41" fill="none" stroke="#e89b1c" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="58" r="4.5" fill="#122631"/><circle cx="64" cy="41" r="4.5" fill="#122631"/>'
+};
+var activeFilter = "all", query = "", activeSim = null;
+
+function renderFilters(){
+  var nav = $("filters"); nav.innerHTML = "";
+  Object.keys(SUBJECTS).forEach(function(k){
+    var b = document.createElement("button"); b.type = "button";
+    if(k === activeFilter) b.className = "on";
+    b.innerHTML = '<span class="dot" style="background:'+SUBJECTS[k].color+'"></span>' + t(SUBJECTS[k]);
+    b.onclick = function(){ activeFilter = k; renderFilters(); renderGrid(); };
+    nav.appendChild(b);
+  });
+}
+function renderGrid(){
+  var grid = $("grid"); grid.innerHTML = "";
+  var q = query.trim().toLowerCase(), shown = 0;
+  SIMS.forEach(function(s){
+    if(activeFilter !== "all" && s.subject !== activeFilter) return;
+    var hay = (s.title.en+" "+s.title.ar+" "+s.desc.en+" "+s.desc.ar+" "+s.keys+" "+SUBJECTS[s.subject].en+" "+SUBJECTS[s.subject].ar).toLowerCase();
+    if(q && hay.indexOf(q) === -1) return;
+    shown++;
+    var c = SUBJECTS[s.subject].color;
+    var card = document.createElement("article"); card.className = "card";
+    card.innerHTML =
+      '<div class="art" style="background:linear-gradient(150deg,'+c+'22,'+c+'0d)">' +
+        '<span class="tag" style="background:'+c+'">'+t(SUBJECTS[s.subject])+'</span>' +
+        '<svg viewBox="0 0 100 100" aria-hidden="true">'+ART[s.id]+'</svg></div>' +
+      '<div class="body"><h3>'+t(s.title)+'</h3><p>'+t(s.desc)+'</p>' +
+      '<div class="meta"><span>'+t(s.grade)+'</span><span>·</span><span>'+s.mins+' '+t(STR.minutes)+'</span></div>' +
+      '<button class="play" type="button">'+t(STR.play)+'</button></div>';
+    card.querySelector(".play").onclick = function(){ openSim(s.id); };
+    grid.appendChild(card);
+  });
+  if(!shown){
+    var e = document.createElement("div"); e.className = "empty"; e.textContent = t(STR.empty);
+    grid.appendChild(e);
+  }
+  $("countLine").textContent = STR.showing(shown);
+}
+function openSim(id){
+  activeSim = id;
+  var s = SIMS.filter(function(x){return x.id===id;})[0];
+  $("homeView").classList.add("hidden");
+  $("simView").classList.remove("hidden");
+  document.querySelectorAll(".sim-panel").forEach(function(p){
+    p.classList.toggle("hidden", p.getAttribute("data-sim") !== id);
+  });
+  $("simTitle").textContent = t(s.title);
+  var tag = $("simTag"); tag.textContent = t(SUBJECTS[s.subject]);
+  tag.style.background = SUBJECTS[s.subject].color;
+  $("challengeTitle").textContent = "★ " + t(STR.challenge);
+  $("challengeText").textContent = t(s.challenge);
+  window.scrollTo(0,0);
+  if(UPDATERS[id]) UPDATERS[id]();
+}
+function closeSim(){
+  activeSim = null; ecoRunning = false; updateEcoBtn();
+  $("simView").classList.add("hidden");
+  $("homeView").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+$("backBtn").onclick = closeSim;
+$("searchInput").addEventListener("input", function(e){ query = e.target.value; renderGrid(); });
+$("searchForm").addEventListener("submit", function(e){ e.preventDefault(); renderGrid(); document.getElementById("filters").scrollIntoView({behavior:"smooth"}); });
+
+function paintRange(el){
+  var p = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty("--fill", p + "%");
+}
+function bindRange(id, fn){
+  var el = $(id);
+  var handler = function(){ paintRange(el); fn(parseFloat(el.value)); };
+  el.addEventListener("input", handler); paintRange(el);
+  return handler;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("langEn").classList.toggle("on", lang === "en");
+  $("langAr").classList.toggle("on", lang === "ar");
+  document.querySelectorAll("[data-en]").forEach(function(el){
+    el.textContent = lang === "ar" ? el.getAttribute("data-ar") : el.getAttribute("data-en");
+  });
+  document.querySelectorAll("[data-en-html]").forEach(function(el){
+    el.innerHTML = lang === "ar" ? el.getAttribute("data-ar-html") : el.getAttribute("data-en-html");
+  });
+  var si = $("searchInput");
+  si.placeholder = lang === "ar" ? si.getAttribute("data-ar-ph") : si.getAttribute("data-en-ph");
+  $("backBtn").textContent = t(STR.back);
+  document.querySelectorAll("[data-reset]").forEach(function(b){ b.textContent = t(STR.reset); });
+  document.querySelectorAll(".ctl label[for]").forEach(function(l){
+    var input = document.getElementById(l.getAttribute("for"));
+    if(input) input.setAttribute("aria-label", l.textContent);
+  });
+  renderFilters(); renderGrid(); buildPresets(); buildPhChips(); updateEcoBtn(); updateSwitchBtn();
+  if(activeSim) openSim(activeSim);
+  Object.keys(UPDATERS).forEach(function(k){ UPDATERS[k](); });
+}
+$("langEn").onclick = function(){ lang = "en"; applyLang(); };
+$("langAr").onclick = function(){ lang = "ar"; applyLang(); };
+</script>
+<script>
+"use strict";
+/* ---------- 1 Reaction Rate ---------- */
+var rx = {particles:[],products:0,collisions:0,rate:0,history:[],lastSample:performance.now(),temp:35,count:32};
+function rxSpeed(){ return 0.35 + (rx.temp-5)/90*2.5; }
+function rxBuild(){
+  rx.particles = [];
+  for(var i=0;i<rx.count;i++){
+    var a = Math.random()*Math.PI*2, sp = rxSpeed()*(0.7+Math.random()*0.6);
+    rx.particles.push({x:30+Math.random()*620,y:30+Math.random()*290,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,type:i%2,flash:0});
+  }
+}
+function rxReset(){ rx.products=0; rx.collisions=0; rx.rate=0; rx.history=[]; rxBuild(); rxUpdate(); }
+function rxUpdate(){
+  $("rxTempVal").textContent = rx.temp + " °C";
+  $("rxConcVal").textContent = rx.count;
+  $("rxProducts").textContent = rx.products;
+  $("rxRate").textContent = rx.rate;
+  $("rxSpeed").textContent = "×" + fmt(rxSpeed()/1.18,1);
+}
+bindRange("rxTemp", function(v){ rx.temp=v; var s=rxSpeed();
+  rx.particles.forEach(function(p){ var m=Math.hypot(p.vx,p.vy)||1, ns=s*(0.7+((p.x*7+p.y*13)%10)/16); p.vx=p.vx/m*ns; p.vy=p.vy/m*ns; });
+  rxUpdate(); });
+bindRange("rxConc", function(v){ rx.count=v; rxBuild(); rxUpdate(); });
+function rxStep(now){
+  var c = $("rxCanvas"), ctx = c.getContext("2d"), W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.fillStyle = dark ? "#162a37" : "#f7fbfc"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = dark ? "#24404f" : "#e2edf1"; ctx.lineWidth=1;
+  for(var gx=0;gx<=W;gx+=45){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(var gy=0;gy<=H;gy+=45){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  var ps = rx.particles;
+  ps.forEach(function(p){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<14||p.x>W-14) p.vx*=-1;
+    if(p.y<14||p.y>H-14) p.vy*=-1;
+    p.x=Math.max(14,Math.min(W-14,p.x)); p.y=Math.max(14,Math.min(H-14,p.y));
+    if(p.flash>0) p.flash--;
+  });
+  for(var i=0;i<ps.length;i++) for(var j=i+1;j<ps.length;j++){
+    var a=ps[i], b=ps[j];
+    if(a.type===b.type || a.flash>0 || b.flash>0) continue;
+    var dx=a.x-b.x, dy=a.y-b.y;
+    if(dx*dx+dy*dy < 28*28){
+      a.flash=b.flash=26; rx.products++; rx.collisions++;
+      var tvx=a.vx; a.vx=b.vx; b.vx=tvx; var tvy=a.vy; a.vy=b.vy; b.vy=tvy;
+      a.x+=a.vx*3; a.y+=a.vy*3; b.x+=b.vx*3; b.y+=b.vy*3;
+    }
+  }
+  ps.forEach(function(p){
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.flash>0?17:13,0,7);
+    ctx.fillStyle = p.flash>0 ? "#7c3aed" : (p.type? "#e89b1c" : "#0b7a75");
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x-4,p.y-4,4,0,7);
+    ctx.fillStyle="rgba(255,255,255,.65)"; ctx.fill();
+  });
+  if(now - rx.lastSample > 600){
+    rx.rate = Math.round(rx.collisions * 1000/(now-rx.lastSample));
+    rx.collisions = 0; rx.lastSample = now;
+    rx.history.push(rx.rate); if(rx.history.length>46) rx.history.shift();
+    rxUpdate(); rxGraph();
+  }
+}
+function rxGraph(){
+  var c=$("rxGraph"), ctx=c.getContext("2d"), W=c.width,H=c.height;
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = dark ? "#162a37" : "#f7fbfc"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = dark ? "#9db4c0" : "#5b7180"; ctx.font="600 15px 'IBM Plex Sans Arabic',sans-serif";
+  ctx.fillText(lang==="ar" ? "معدل التفاعل (تصادم/ثانية) عبر الزمن" : "Reaction rate (collisions/sec) over time", 16, 24);
+  var max = Math.max(10, Math.max.apply(null, rx.history.concat([10])));
+  ctx.strokeStyle = dark ? "#24404f" : "#d8e3e8";
+  ctx.beginPath(); ctx.moveTo(14,H-18); ctx.lineTo(W-14,H-18); ctx.stroke();
+  if(rx.history.length>1){
+    ctx.beginPath();
+    rx.history.forEach(function(v,i){
+      var x=14+i/(45)*(W-28), y=H-18-(v/max)*(H-58);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    ctx.strokeStyle="#7c3aed"; ctx.lineWidth=3.5; ctx.lineJoin="round"; ctx.stroke();
+    ctx.lineTo(14+(rx.history.length-1)/45*(W-28),H-18); ctx.lineTo(14,H-18); ctx.closePath();
+    ctx.fillStyle="rgba(124,58,237,.14)"; ctx.fill();
+  }
+}
+
+/* ---------- 2 pH ---------- */
+var PH_EXAMPLES = [
+ [0,"Battery acid","حمض البطارية"],[1,"Stomach acid","حمض المعدة"],[2,"Lemon juice","عصير الليمون"],
+ [3,"Vinegar","الخل"],[4,"Tomato juice","عصير الطماطم"],[5,"Coffee","القهوة"],[6,"Milk","الحليب"],
+ [7,"Pure water","الماء النقي"],[8,"Sea water","ماء البحر"],[9,"Baking soda","صودا الخبز"],
+ [10,"Soap","الصابون"],[11,"Ammonia","الأمونيا"],[12,"Bleach","المبيّض"],
+ [13,"Oven cleaner","منظف الفرن"],[14,"Drain cleaner","منظف المصارف"]];
+var phVal = 7;
+function phHue(p){
+  var stops=[[0,2],[2,28],[4,52],[6,85],[7,140],[9,185],[11,220],[13,268],[14,288]];
+  for(var i=1;i<stops.length;i++) if(p<=stops[i][0]){
+    var a=stops[i-1],b=stops[i]; return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]);
+  }
+  return 288;
+}
+function sup(n){ return String(n).split("").map(function(ch){
+  return {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",".":"·"}[ch]||ch;}).join(""); }
+function buildPhChips(){
+  var box=$("phChips"); box.innerHTML="";
+  PH_EXAMPLES.forEach(function(e){
+    var s=document.createElement("span"); s.textContent=(lang==="ar"?e[2]:e[1])+" · "+e[0];
+    if(Math.round(phVal)===e[0]) s.className="on";
+    box.appendChild(s);
+  });
+  var liq=$("phLiquid");
+  if(!liq.children.length) for(var i=0;i<9;i++){
+    var b=document.createElement("span"); b.className="bubble";
+    var sz=5+Math.random()*10;
+    b.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+(8+Math.random()*82)+"%;bottom:"+(Math.random()*30)+"%;animation-delay:"+(Math.random()*3)+"s";
+    liq.appendChild(b);
+  }
+}
+function phUpdate(){
+  $("phVal").textContent = "pH " + fmt(phVal,1);
+  $("phBig").textContent = "pH " + fmt(phVal,1);
+  $("phLiquid").style.background = "hsl("+phHue(phVal)+",72%,46%)";
+  $("phMarker").style.left = (phVal/14*100)+"%";
+  var cls = phVal<6.95 ? {en:"Acidic",ar:"حمضي"} : phVal>7.05 ? {en:"Alkaline (basic)",ar:"قلوي"} : {en:"Neutral",ar:"متعادل"};
+  $("phClass").textContent = t(cls);
+  $("phClass").style.color = "hsl("+phHue(phVal)+",65%,38%)";
+  $("phH").textContent = "10"+sup(fmt(-phVal,1).replace(/\.0$/,""));
+  $("phOH").textContent = "10"+sup(fmt(-(14-phVal),1).replace(/\.0$/,""));
+  var near = PH_EXAMPLES[Math.round(phVal)];
+  $("phExample").textContent = lang==="ar"?near[2]:near[1];
+  $("phExample").style.fontSize = "15px";
+  buildPhChips();
+}
+bindRange("phSlider", function(v){ phVal=v; phUpdate(); });
+
+/* ---------- 3 Float or Sink ---------- */
+var FLOAT_PRESETS = [
+ {d:0.45,en:"Pine wood",ar:"خشب الصنوبر"},{d:0.92,en:"Ice",ar:"الجليد"},
+ {d:0.95,en:"Plastic",ar:"البلاستيك"},{d:1.0,en:"Water itself",ar:"الماء نفسه"},
+ {d:2.2,en:"Glass / stone",ar:"الزجاج / الحجر"}];
+var floatD = 0.6;
+function floatUpdate(){
+  $("floatVal").textContent = fmt(floatD)+" g/cm³";
+  var obj=$("floatObj");
+  obj.innerHTML = fmt(floatD)+"<br>g/cm³";
+  var top;
+  if(floatD < 0.99) top = 70-(1-floatD)*74;
+  else if(floatD <= 1.01) top = 150;
+  else top = 360-74-8;
+  obj.style.top = top+"px";
+  var verdict = floatD<0.99 ? {en:"Floats",ar:"يطفو"} : floatD<=1.01 ? {en:"Hovers",ar:"يعلّق"} : {en:"Sinks",ar:"يغوص"};
+  $("floatVerdict").textContent = t(verdict);
+  $("floatSub").textContent = Math.min(100,Math.round(floatD*100))+"%";
+  $("floatCompare").textContent = floatD<0.99 ? (lang==="ar"?"أخف من الماء":"Lighter than water")
+    : floatD<=1.01 ? (lang==="ar"?"نفس كثافة الماء":"Same as water")
+    : (lang==="ar"?"أثقل من الماء":"Heavier than water");
+  $("floatCompare").style.fontSize="14.5px";
+}
+bindRange("floatDensity", function(v){ floatD=v; floatUpdate(); });
+
+/* ---------- 4 Circuit ---------- */
+var ckt = {v:6,r:20,on:true,phase:0};
+function cktCurrent(){ return ckt.on ? ckt.v/ckt.r : 0; }
+function updateSwitchBtn(){
+  $("cktSwitch").textContent = ckt.on ? (lang==="ar"?"المفتاح: مغلق (يعمل)":"Switch: ON") : (lang==="ar"?"المفتاح: مفتوح (متوقف)":"Switch: OFF");
+  $("cktSwitch").classList.toggle("on", ckt.on);
+}
+function cktUpdate(){
+  var I=cktCurrent(), P=ckt.v*I, bright=Math.min(1,P/18);
+  $("cktVVal").textContent = fmt(ckt.v,1)+" V";
+  $("cktRVal").textContent = ckt.r+" Ω";
+  $("cktI").textContent = fmt(I)+" A";
+  $("cktP").textContent = fmt(P,1)+" W";
+  $("cktBright").textContent = Math.round(bright*100)+"%";
+  $("batteryLabel").textContent = fmt(ckt.v,1)+" V";
+  $("resistorLabel").textContent = ckt.r+" Ω";
+  $("bulbGlow").setAttribute("opacity", fmt(0.05+bright*0.85));
+  $("bulbGlow").setAttribute("r", Math.round(42+bright*46));
+  $("filament").setAttribute("stroke", bright>0.03 ? "#f59e0b" : "#9db4c0");
+  $("switchArm").setAttribute("x2", ckt.on?560:522);
+  $("switchArm").setAttribute("y2", ckt.on?196:210);
+  updateSwitchBtn();
+}
+bindRange("cktV", function(v){ ckt.v=v; cktUpdate(); });
+bindRange("cktR", function(v){ ckt.r=v; cktUpdate(); });
+$("cktSwitch").onclick = function(){ ckt.on=!ckt.on; cktUpdate(); };
+(function buildElectrons(){
+  var g=$("electrons"), NS="http://www.w3.org/2000/svg";
+  for(var i=0;i<16;i++){
+    var c=document.createElementNS(NS,"circle");
+    c.setAttribute("r","6"); c.setAttribute("fill","#2563eb");
+    g.appendChild(c);
+  }
+})();
+function cktStep(){
+  var I=cktCurrent();
+  ckt.phase = (ckt.phase + I*2.2) % 1000;
+  var dots=$("electrons").children;
+  var x1=120,y1=78,x2=560,y2=292, per=2*((x2-x1)+(y2-y1));
+  for(var i=0;i<dots.length;i++){
+    var s=((ckt.phase + i/dots.length*per) % per), x,y;
+    if(s<x2-x1){x=x1+s;y=y1;}
+    else if(s<(x2-x1)+(y2-y1)){x=x2;y=y1+(s-(x2-x1));}
+    else if(s<2*(x2-x1)+(y2-y1)){x=x2-(s-(x2-x1)-(y2-y1));y=y2;}
+    else{x=x1;y=y2-(s-2*(x2-x1)-(y2-y1));}
+    dots[i].setAttribute("cx",x); dots[i].setAttribute("cy",y);
+    dots[i].setAttribute("opacity", ckt.on?0.95:0.25);
+  }
+}
+
+/* ---------- 5 Pendulum ---------- */
+var pend = {L:1,g:9.8,t0:performance.now(),swings:0,lastSign:1};
+var PEND_PRESETS=[{g:1.6,en:"Moon",ar:"القمر"},{g:3.7,en:"Mars",ar:"المريخ"},{g:9.8,en:"Earth",ar:"الأرض"},{g:24.8,en:"Jupiter",ar:"المشتري"}];
+function pendPeriod(){ return 2*Math.PI*Math.sqrt(pend.L/pend.g); }
+function pendUpdate(){
+  $("pendLVal").textContent = fmt(pend.L)+" m";
+  $("pendGVal").textContent = fmt(pend.g,1)+" m/s²";
+  $("pendT").textContent = fmt(pendPeriod())+" s";
+  $("pendF").textContent = fmt(1/pendPeriod())+" Hz";
+  var px = 130 + (pend.L-0.3)/1.7*190;
+  $("pendRod").setAttribute("y2", 34+px);
+  $("pendBob").setAttribute("cy", 34+px+12);
+  $("pendBobHi").setAttribute("cy", 34+px+2);
+}
+bindRange("pendL", function(v){ pend.L=v; pendUpdate(); });
+bindRange("pendG", function(v){ pend.g=v; pendUpdate(); });
+function pendStep(now){
+  var T=pendPeriod(), phase=(now-pend.t0)/1000/T*Math.PI*2;
+  var angle=27*Math.cos(phase);
+  $("pendGroup").setAttribute("transform","rotate("+fmt(angle,2)+" 340 34)");
+  var sign = Math.sin(phase)>=0?1:-1;
+  if(sign!==pend.lastSign){ pend.lastSign=sign; pend.swings++; $("pendSwings").textContent=Math.floor(pend.swings/2); }
+}
+
+/* ---------- 6 Ecosystem ---------- */
+var eco = {grass:60,rabbits:25,foxes:8,year:0,hist:[]}, ecoRunning=false, ecoLast=0;
+function ecoReset(){
+  eco.grass=parseFloat($("ecoGrassIn").value);
+  eco.rabbits=parseFloat($("ecoRabbitsIn").value);
+  eco.foxes=parseFloat($("ecoFoxesIn").value);
+  eco.year=0; eco.hist=[{g:eco.grass,r:eco.rabbits,f:eco.foxes}];
+  ecoUpdate(); ecoDraw();
+}
+function ecoStepSim(){
+  var g=eco.grass,r=eco.rabbits,f=eco.foxes;
+  eco.grass = Math.max(0,Math.min(110, g + g*0.10*(1-g/110) - r*0.14));
+  eco.rabbits = Math.max(0, r + r*(g/110*0.30 - 0.10 - f*0.006));
+  eco.foxes = Math.max(0, f + f*(r*0.0045 - 0.11));
+  if(eco.rabbits<0.4) eco.rabbits=0;
+  if(eco.foxes<0.4) eco.foxes=0;
+  eco.year++;
+  eco.hist.push({g:eco.grass,r:eco.rabbits,f:eco.foxes});
+  if(eco.hist.length>90) eco.hist.shift();
+  ecoUpdate(); ecoDraw();
+}
+function ecoUpdate(){
+  $("ecoGrassVal").textContent=$("ecoGrassIn").value;
+  $("ecoRabbitsVal").textContent=$("ecoRabbitsIn").value;
+  $("ecoFoxesVal").textContent=$("ecoFoxesIn").value;
+  $("ecoGrass").textContent=Math.round(eco.grass);
+  $("ecoRabbits").textContent=Math.round(eco.rabbits);
+  $("ecoFoxes").textContent=Math.round(eco.foxes);
+  $("ecoYear").textContent=eco.year;
+  var msg;
+  if(eco.rabbits===0) msg={en:"The rabbits are gone — the foxes will starve and the grass takes over.",ar:"اختفت الأرانب — ستجوع الثعالب ويسيطر العشب."};
+  else if(eco.foxes===0 && eco.rabbits>45) msg={en:"No predators: rabbits multiply fast and strip the grass.",ar:"لا مفترسات: تتكاثر الأرانب بسرعة وتجرّد العشب."};
+  else if(eco.grass<18) msg={en:"Grass is running low. Hungry rabbits will soon decline.",ar:"العشب ينفد. ستنخفض أعداد الأرانب الجائعة قريبًا."};
+  else msg={en:"The meadow is in balance — for now. Keep watching the cycles.",ar:"المرج متوازن — حتى الآن. واصل مراقبة الدورات."};
+  $("ecoStatus").textContent=t(msg);
+}
+function ecoDraw(){
+  var c=$("ecoCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  var dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=dark?"#162a37":"#f7fbfc"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=dark?"#24404f":"#e2edf1";
+  for(var i=1;i<4;i++){ctx.beginPath();ctx.moveTo(14,i*H/4);ctx.lineTo(W-14,i*H/4);ctx.stroke();}
+  var series=[["g","#2e9e4f"],["r","#e89b1c"],["f","#d64545"]];
+  var max=115;
+  series.forEach(function(s){
+    if(eco.hist.length<2) return;
+    ctx.beginPath();
+    eco.hist.forEach(function(p,i){
+      var x=14+i/89*(W-28), y=H-16-(Math.min(p[s[0]],max)/max)*(H-44);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    ctx.strokeStyle=s[1]; ctx.lineWidth=3.5; ctx.lineJoin="round"; ctx.stroke();
+  });
+  ctx.font="700 15px 'IBM Plex Sans Arabic',sans-serif";
+  var labels=lang==="ar"?["العشب","الأرانب","الثعالب"]:["Grass","Rabbits","Foxes"];
+  var lx = lang==="ar" ? W-16 : 16;
+  ctx.textAlign = lang==="ar" ? "right" : "left";
+  series.forEach(function(s,i){
+    ctx.fillStyle=s[1];
+    ctx.fillText("● "+labels[i], lx, 24+i*20);
+  });
+  ctx.textAlign="left";
+}
+function updateEcoBtn(){
+  $("ecoRun").textContent = ecoRunning ? (lang==="ar"?"⏸ إيقاف مؤقت":"⏸ Pause") : (lang==="ar"?"▶ تشغيل":"▶ Run");
+}
+$("ecoRun").onclick=function(){ ecoRunning=!ecoRunning; updateEcoBtn(); };
+["ecoGrassIn","ecoRabbitsIn","ecoFoxesIn"].forEach(function(id){
+  bindRange(id,function(){ if(!ecoRunning) ecoReset(); else ecoUpdate(); });
+});
+
+/* ---------- 7 Seasons ---------- */
+var sea={tilt:23.5,month:6};
+var MONTHS={en:["January","February","March","April","May","June","July","August","September","October","November","December"],
+            ar:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]};
+function seaUpdate(){
+  $("seaTiltVal").textContent=fmt(sea.tilt,1)+"°";
+  $("seaMonthVal").textContent=MONTHS[lang][sea.month-1];
+  $("earthGroup").setAttribute("transform","rotate("+sea.tilt+" 400 190)");
+  var decl = sea.tilt*Math.sin(2*Math.PI*(sea.month-3.7)/12);
+  function dayLen(lat){
+    var cosH=-Math.tan(lat*Math.PI/180)*Math.tan(decl*Math.PI/180);
+    cosH=Math.max(-1,Math.min(1,cosH));
+    return 2*Math.acos(cosH)*180/Math.PI/15;
+  }
+  function seasonName(north){
+    if(sea.tilt<3) return lang==="ar"?"معتدل طوال السنة":"Mild all year";
+    var d = north?decl:-decl;
+    if(d>10) return lang==="ar"?"الصيف":"Summer";
+    if(d<-10) return lang==="ar"?"الشتاء":"Winter";
+    var spring = north ? (sea.month>=3&&sea.month<=5) : (sea.month>=9&&sea.month<=11);
+    return spring ? (lang==="ar"?"الربيع":"Spring") : (lang==="ar"?"الخريف":"Autumn");
+  }
+  $("seaNorth").textContent=seasonName(true);
+  $("seaSouth").textContent=seasonName(false);
+  $("seaNorth").style.fontSize="16px"; $("seaSouth").style.fontSize="16px";
+  $("seaDayN").textContent=fmt(dayLen(40),1)+" h";
+  $("seaDayS").textContent=fmt(dayLen(-40),1)+" h";
+}
+bindRange("seaTilt",function(v){sea.tilt=v;seaUpdate();});
+bindRange("seaMonth",function(v){sea.month=v;seaUpdate();});
+
+/* ---------- 8 Slope ---------- */
+var slope={m:1,b:0};
+function slopeUpdate(){
+  $("slopeMVal").textContent="m = "+fmt(slope.m).replace(/\.?0+$/,"");
+  $("slopeBVal").textContent="b = "+fmt(slope.b,1).replace(/\.0$/,"");
+  var mTxt = slope.m===0?"":(slope.m===1?"x":slope.m===-1?"−x":fmt(slope.m).replace(/\.?0+$/,"").replace("-","−")+"x");
+  var bTxt = slope.b===0?"":(slope.b>0?" + "+fmt(slope.b,1).replace(/\.0$/,""):" − "+fmt(Math.abs(slope.b),1).replace(/\.0$/,""));
+  $("slopeEq").textContent = "y = " + (mTxt||"0") + bTxt;
+  $("slopeEq").style.fontSize="16px";
+  $("slopeDir").textContent = slope.m>0?(lang==="ar"?"صاعد ↗":"Rising ↗"):slope.m<0?(lang==="ar"?"هابط ↘":"Falling ↘"):(lang==="ar"?"أفقي →":"Flat →");
+  $("slopeDir").style.fontSize="15px";
+  $("slopeAt2").textContent = fmt(slope.m*2+slope.b,1).replace(/\.0$/,"");
+  slopeDraw();
+}
+function slopeDraw(){
+  var c=$("slopeCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  var dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=dark?"#162a37":"#f7fbfc"; ctx.fillRect(0,0,W,H);
+  var ox=W/2, oy=H/2, u=46;
+  ctx.strokeStyle=dark?"#24404f":"#e2edf1"; ctx.lineWidth=1;
+  for(var i=-7;i<=7;i++){
+    ctx.beginPath();ctx.moveTo(ox+i*u,8);ctx.lineTo(ox+i*u,H-8);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(8,oy+i*u);ctx.lineTo(W-8,oy+i*u);ctx.stroke();
+  }
+  ctx.strokeStyle=dark?"#9db4c0":"#5b7180"; ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(8,oy);ctx.lineTo(W-8,oy);ctx.moveTo(ox,8);ctx.lineTo(ox,H-8);ctx.stroke();
+  ctx.fillStyle=dark?"#9db4c0":"#5b7180"; ctx.font="700 16px Sora,sans-serif";
+  ctx.fillText("x",W-26,oy-10); ctx.fillText("y",ox+10,24);
+  var x1=-7.4,x2=7.4;
+  ctx.beginPath();
+  ctx.moveTo(ox+x1*u, oy-(slope.m*x1+slope.b)*u);
+  ctx.lineTo(ox+x2*u, oy-(slope.m*x2+slope.b)*u);
+  ctx.strokeStyle="#2563eb"; ctx.lineWidth=4.5; ctx.lineCap="round"; ctx.stroke();
+  if(slope.m!==0){
+    var px=ox, py=oy-slope.b*u, qx=ox+u, qy=oy-(slope.m+slope.b)*u;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(qx,py);ctx.lineTo(qx,qy);
+    ctx.strokeStyle="#e89b1c"; ctx.lineWidth=4; ctx.lineJoin="round"; ctx.stroke();
+    ctx.fillStyle=dark?"#e9f3f7":"#122631"; ctx.font="700 14px 'IBM Plex Sans Arabic',sans-serif";
+    ctx.fillText(lang==="ar"?"امتداد ١":"run 1", px+4, py+(slope.m>0?20:-10));
+    ctx.fillText(lang==="ar"?"ارتفاع "+fmt(slope.m).replace(/\.?0+$/,""):"rise "+fmt(slope.m).replace(/\.?0+$/,""), qx+8, (py+qy)/2);
+  }
+  ctx.beginPath();ctx.arc(ox,oy-slope.b*u,7,0,7);ctx.fillStyle="#d64545";ctx.fill();
+  ctx.fillStyle=dark?"#e9f3f7":"#122631";ctx.font="700 15px Sora,sans-serif";
+  ctx.fillText("(0, "+fmt(slope.b,1).replace(/\.0$/,"")+")", ox+12, oy-slope.b*u-10);
+}
+bindRange("slopeM",function(v){slope.m=v;slopeUpdate();});
+bindRange("slopeB",function(v){slope.b=v;slopeUpdate();});
+
+/* ---------- presets, resets, loop, init ---------- */
+function buildPresets(){
+  var fp=$("floatPresets"); fp.innerHTML="";
+  FLOAT_PRESETS.forEach(function(p){
+    var b=document.createElement("button"); b.type="button";
+    b.textContent=t(p)+" · "+fmt(p.d);
+    b.onclick=function(){ floatD=p.d; var s=$("floatDensity"); s.value=p.d; paintRange(s); floatUpdate(); };
+    fp.appendChild(b);
+  });
+  var pp=$("pendPresets"); pp.innerHTML="";
+  PEND_PRESETS.forEach(function(p){
+    var b=document.createElement("button"); b.type="button";
+    b.textContent=t(p)+" · "+fmt(p.g,1);
+    b.onclick=function(){ pend.g=p.g; var s=$("pendG"); s.value=p.g; paintRange(s); pendUpdate(); };
+    pp.appendChild(b);
+  });
+}
+var UPDATERS={reaction:rxUpdate,ph:phUpdate,float:floatUpdate,circuit:cktUpdate,
+  pendulum:pendUpdate,ecosystem:function(){ecoUpdate();ecoDraw();},seasons:seaUpdate,slope:slopeUpdate};
+var RESETS={
+  reaction:function(){ $("rxTemp").value=35; $("rxConc").value=32; rx.temp=35; rx.count=32;
+    paintRange($("rxTemp")); paintRange($("rxConc")); rxReset(); },
+  ph:function(){ phVal=7; $("phSlider").value=7; paintRange($("phSlider")); phUpdate(); },
+  float:function(){ floatD=0.6; $("floatDensity").value=0.6; paintRange($("floatDensity")); floatUpdate(); },
+  circuit:function(){ ckt.v=6; ckt.r=20; ckt.on=true; $("cktV").value=6; $("cktR").value=20;
+    paintRange($("cktV")); paintRange($("cktR")); cktUpdate(); },
+  pendulum:function(){ pend.L=1; pend.g=9.8; pend.swings=0; pend.t0=performance.now();
+    $("pendSwings").textContent="0"; $("pendL").value=1; $("pendG").value=9.8;
+    paintRange($("pendL")); paintRange($("pendG")); pendUpdate(); },
+  ecosystem:function(){ ecoRunning=false; updateEcoBtn();
+    $("ecoGrassIn").value=60; $("ecoRabbitsIn").value=25; $("ecoFoxesIn").value=8;
+    ["ecoGrassIn","ecoRabbitsIn","ecoFoxesIn"].forEach(function(id){paintRange($(id));});
+    ecoReset(); },
+  seasons:function(){ sea.tilt=23.5; sea.month=6; $("seaTilt").value=23.5; $("seaMonth").value=6;
+    paintRange($("seaTilt")); paintRange($("seaMonth")); seaUpdate(); },
+  slope:function(){ slope.m=1; slope.b=0; $("slopeM").value=1; $("slopeB").value=0;
+    paintRange($("slopeM")); paintRange($("slopeB")); slopeUpdate(); }
+};
+document.querySelectorAll("[data-reset]").forEach(function(b){
+  b.onclick=function(){ RESETS[b.getAttribute("data-reset")](); };
+});
+function loop(now){
+  if(activeSim==="reaction") rxStep(now);
+  else if(activeSim==="circuit") cktStep();
+  else if(activeSim==="pendulum") pendStep(now);
+  else if(activeSim==="ecosystem" && ecoRunning && now-ecoLast>420){ ecoLast=now; ecoStepSim(); }
+  requestAnimationFrame(loop);
+}
+rxBuild(); ecoReset(); rxGraph();
+applyLang();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

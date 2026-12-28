@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ABDEENOLOGY Virtual Chemistry Lab</title>
+<style>
+:root{--bg:#eef3f6;--panel:#fff;--ink:#12242e;--mut:#5a7180;--line:#d5e2e9;--teal:#0b7d8c;--teal2:#0aa6b8;--amber:#e8930c;--pink:#e05299;--good:#178a50;--bad:#c0392b;--bench:#17384a;--shadow:0 8px 24px rgba(10,50,70,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a161d;--panel:#12242e;--ink:#e8f2f6;--mut:#9db6c2;--line:#23404f;--teal:#2fc4d6;--teal2:#2fc4d6;--bench:#0d2735;--shadow:0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:42px;font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+button:active{transform:translateY(1px)}
+select,input[type=number]{max-width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--teal);height:36px}
+.wrap{max-width:1180px;margin:auto;padding:14px 14px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+h1{font-size:clamp(22px,4.5vw,34px);margin:0;line-height:1.2}
+.sub{color:var(--mut);margin:2px 0 0;font-size:14px}
+.crystal{display:inline-block;width:16px;height:16px;flex:none;background:linear-gradient(135deg,#7ef0ff,#0aa6b8 45%,#e8930c);clip-path:polygon(50% 0,100% 38%,72% 100%,28% 100%,0 38%);filter:drop-shadow(0 0 6px rgba(20,190,215,.85));vertical-align:-2px}
+.crystal.pink{background:linear-gradient(135deg,#ffc2e2,#e05299 50%,#7b3fe4);filter:drop-shadow(0 0 6px rgba(224,82,153,.8))}
+.crystal.amber{background:linear-gradient(135deg,#ffe29a,#e8930c 55%,#c0392b);filter:drop-shadow(0 0 6px rgba(232,147,12,.8))}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar select{width:auto;min-width:190px}
+nav.chips{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+nav.chips a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px;box-shadow:var(--shadow);scroll-margin-top:64px}
+h2{margin:0 0 4px;font-size:clamp(19px,3.4vw,25px);display:flex;gap:9px;align-items:center}
+h3{margin:16px 0 6px;font-size:16px}
+.lead{color:var(--mut);margin:0 0 12px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.grid>*{min-width:0}
+@media(min-width:860px){.grid{grid-template-columns:340px minmax(0,1fr)}.grid.rev{grid-template-columns:minmax(0,1fr) 340px}}
+label.f{display:block;font-size:13.5px;font-weight:700;margin:10px 0 3px}
+.val{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:800}
+.formula{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 13px;font-family:Georgia,serif;font-size:16px;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.result{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 13px;min-width:118px}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+canvas.graph{max-width:100%;width:100%;height:280px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* bench */
+.bench{background:linear-gradient(180deg,#1d4a61,var(--bench));border-radius:18px;padding:18px 14px 0;color:#eaf6fa;overflow:hidden;margin-top:14px}
+.bench .shelf{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;min-height:150px}
+.glass{text-align:center;font-size:11.5px;color:#bfe3ee}
+.flask{width:74px;height:96px;margin:auto;position:relative}
+.flask svg{width:100%;height:100%}
+.bench .table{height:16px;background:linear-gradient(180deg,#8a5a33,#6b4222);margin:8px -14px 0;border-radius:4px 4px 0 0}
+.bubble{animation:rise 2.6s infinite ease-in}
+@keyframes rise{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none}html{scroll-behavior:auto}}
+/* titration visual */
+.titvis{display:flex;align-items:flex-end;justify-content:center;gap:26px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:250px}
+.burette{width:34px;text-align:center;font-size:11px;color:var(--mut)}
+.burette .tube{width:16px;height:170px;margin:auto;border:2px solid var(--mut);border-top:none;border-radius:0 0 6px 6px;position:relative;overflow:hidden;background:var(--panel)}
+.burette .fill{position:absolute;bottom:0;left:0;right:0;background:#bfe9f2}
+.drop{width:7px;height:11px;background:#57c8dd;border-radius:50% 50% 60% 60%;margin:3px auto 0;opacity:0}
+.drop.on{opacity:1;animation:drip .5s infinite}
+@keyframes drip{0%{transform:translateY(0)}100%{transform:translateY(16px);opacity:0}}
+.erlen{width:150px;text-align:center;font-size:12px;color:var(--mut)}
+.erlen svg{width:150px;height:150px}
+.phscale{display:flex;height:20px;border-radius:8px;overflow:hidden;margin-top:12px;position:relative;border:1px solid var(--line)}
+.phscale div{flex:1}
+.phmark{position:absolute;top:-2px;width:4px;height:24px;background:var(--ink);border-radius:2px;transition:left .15s}
+/* generic visuals */
+.beaker{width:170px;height:190px;margin:auto;border:3px solid var(--mut);border-top:none;border-radius:0 0 18px 18px;position:relative;overflow:hidden;background:var(--panel)}
+.beaker .liq{position:absolute;bottom:0;left:0;right:0;transition:height .2s,background .2s}
+.piston{width:190px;margin:auto;text-align:center}
+.piston .cyl{height:190px;border:3px solid var(--mut);border-top:none;position:relative;background:var(--panel);border-radius:0 0 12px 12px;overflow:hidden}
+.piston .gas{position:absolute;bottom:0;left:0;right:0;background:radial-gradient(circle at 30% 30%,#aee7f5,#4db8d4);transition:height .2s}
+.piston .head{position:absolute;left:0;right:0;height:14px;background:#546e7c;transition:bottom .2s}
+.cell{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.half{width:140px;text-align:center;font-size:12.5px}
+.half .cup{height:130px;border:3px solid var(--mut);border-top:none;border-radius:0 0 16px 16px;position:relative;overflow:hidden;background:var(--panel)}
+.half .sol{position:absolute;bottom:0;left:0;right:0;height:72%}
+.half .rod{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:14px;height:96px;border-radius:4px;z-index:2}
+.meter{font-family:ui-monospace,monospace;background:#10222c;color:#5df2a6;border-radius:12px;padding:12px 18px;font-size:26px;text-align:center;min-width:150px}
+.flamewrap{text-align:center}
+.flame{width:90px;height:150px;margin:auto;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transition:background .3s,box-shadow .3s}
+.tube{width:120px;height:170px;margin:auto;border:3px solid var(--mut);border-top:none;border-radius:0 0 46px 46px;position:relative;overflow:hidden;background:var(--panel)}
+.tube .mix{position:absolute;bottom:0;left:0;right:0;height:62%;transition:background .3s}
+.tube .ppt{position:absolute;bottom:0;left:0;right:0;height:0;transition:height .6s}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.ghs{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.ghs .card{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--bg)}
+.diamond{width:64px;height:64px;margin:4px auto 8px;border:4px solid #d32f2f;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#fff;color:#111}
+.diamond span{transform:rotate(-45deg);font-size:26px;font-weight:900}
+.quizq{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:var(--bg)}
+.quizq label{display:flex;gap:8px;align-items:center;padding:7px 4px;cursor:pointer;min-height:38px}
+.quizq input{width:20px;height:20px;accent-color:var(--teal)}
+.fb{font-weight:800;margin-top:6px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+body.present{font-size:20px}
+body.present section{padding:28px}
+body.present nav.chips,body.present .nopresent{display:none}
+body.present canvas.graph{height:380px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
+[dir=ltr]{unicode-bidi:isolate}
+
+details.steps{border:1px dashed var(--line);border-radius:12px;padding:8px 14px;margin:10px 0;background:var(--bg)}
+details.steps summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.steps ol{margin:6px 0 8px;padding-inline-start:22px}
+.shiftviz{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.shiftrow{padding:8px;font-size:17px;direction:ltr}
+.shiftrow.big{font-weight:800;color:var(--teal);font-size:16px;direction:inherit}
+.strip{width:150px;height:300px;margin:auto;background:var(--panel);border:2px solid var(--mut);border-radius:8px;position:relative}
+.strip .baseline{position:absolute;left:6px;right:6px;bottom:12%;border-top:2px dashed var(--mut)}
+.strip .frontline{position:absolute;left:6px;right:6px;border-top:2px solid var(--teal2)}
+.strip .spot{position:absolute;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
+.strip .spot.unknown{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+.worksheet-preview{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;max-height:520px;overflow:auto}
+#chalLog div{padding:5px 0;border-bottom:1px dashed var(--line)}
+@media print{nav.chips,.toolbar,.bench,button{display:none!important}section{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1><span class="crystal"></span> <span data-k="title">مختبر ABDEENOLOGY الافتراضي للكيمياء</span></h1>
+    <p class="sub" data-k="subtitle">تجارب تفاعلية بحسابات حقيقية: معايرة، تركيز، حركية، غازات، كهروكيمياء، لهب، ترسيب وأمان.</p>
+  </div>
+  <div class="toolbar nopresent">
+    <select id="jump" aria-label="Experiment menu"></select>
+    <button id="langBtn" type="button">English</button>
+    <button id="presentBtn" type="button" data-k="present">وضع العرض</button>
+  </div>
+</header>
+
+<div class="bench" aria-hidden="true">
+  <div class="shelf">
+    <div class="glass"><div class="flask"><svg viewBox="0 0 74 96"><path d="M30 4h14v26l20 52a8 8 0 0 1-7 11H17a8 8 0 0 1-7-11l20-52z" fill="rgba(190,235,250,.16)" stroke="#bfe3ee" stroke-width="2.5"/><path d="M22 62h30l9 22a6 6 0 0 1-5 8H18a6 6 0 0 1-5-8z" fill="#dff2f8" opacity=".55"/><circle class="bubble" cx="32" cy="82" r="3" fill="#fff"/><circle class="bubble" style="animation-delay:.9s" cx="44" cy="86" r="2.2" fill="#fff"/></svg></div>HCl</div>
+    <div class="glass"><div class="flask"><svg viewBox="0 0 74 96"><rect x="24" y="6" width="26" height="84" rx="6" fill="rgba(190,235,250,.16)" stroke="#bfe3ee" stroke-width="2.5"/><rect x="27" y="44" width="20" height="43" fill="#2fb9d8" opacity=".8"/><circle class="bubble" style="animation-delay:.4s" cx="37" cy="80" r="2.6" fill="#fff"/></svg></div>CuSO₄</div>
+    <div class="glass"><div class="flask"><svg viewBox="0 0 74 96"><path d="M30 4h14v26l20 52a8 8 0 0 1-7 11H17a8 8 0 0 1-7-11l20-52z" fill="rgba(190,235,250,.16)" stroke="#bfe3ee" stroke-width="2.5"/><path d="M22 62h30l9 22a6 6 0 0 1-5 8H18a6 6 0 0 1-5-8z" fill="#dff2f8" opacity=".55"/><circle class="bubble" style="animation-delay:1.4s" cx="38" cy="84" r="2.8" fill="#fff"/></svg></div>NaOH</div>
+    <div class="glass"><div class="flask"><svg viewBox="0 0 74 96"><rect x="18" y="18" width="38" height="72" rx="8" fill="rgba(190,235,250,.16)" stroke="#bfe3ee" stroke-width="2.5"/><rect x="21" y="52" width="32" height="35" fill="#43c465" opacity=".8"/><circle class="bubble" style="animation-delay:.7s" cx="37" cy="80" r="3" fill="#fff"/></svg></div>NiCl₂</div>
+  </div>
+  <div class="table"></div>
+</div>
+
+<nav class="chips" id="chips"></nav>
+
+<!-- TITRATION -->
+<section id="titration">
+  <h2><span class="crystal pink"></span><span data-k="t1">١ · المعايرة الحمضية–القاعدية ومنحنى pH</span></h2>
+  <p class="lead" data-k="t1d">أضف NaOH من السحاحة إلى الحمض في الدورق. يُحسب pH من معادلة توازن الشحنة الكاملة (لا تقريب)، عند 25 °C حيث Kw = 1.0×10⁻¹⁴.</p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="اشطف السحاحة بـ NaOH واملأها، وسجّل القراءة الابتدائية." data-en="Rinse the burette with NaOH, fill it, record initial reading."></li><li data-ar="أضف قطرتين كاشف للدورق، ثم NaOH مع التحريك حتى تغير لون ثابت 30 ثانية." data-en="Add 2 drops indicator, then NaOH swirling to a permanent colour change (30 s)."></li><li data-ar="كرر حتى تتفق قراءتان ضمن 0.10 mL (concordant)." data-en="Repeat until two titres agree within 0.10 mL (concordant)."></li></ol></details>
+  <div class="grid">
+    <div>
+      <label class="f" data-k="acid">الحمض في الدورق (25.00 mL)</label>
+      <select id="acidType">
+        <option value="strong">HCl — strong acid / حمض قوي</option>
+        <option value="weak">CH₃COOH — weak acid, Ka = 1.8×10⁻⁵</option>
+      </select>
+      <label class="f"><span data-k="ca">تركيز الحمض</span>: <span class="val" id="caV"></span> mol/L</label>
+      <input type="range" id="ca" min="0.01" max="0.5" step="0.01" value="0.10">
+      <label class="f"><span data-k="cb">تركيز NaOH في السحاحة</span>: <span class="val" id="cbV"></span> mol/L</label>
+      <input type="range" id="cb" min="0.01" max="0.5" step="0.01" value="0.10">
+      <label class="f" data-k="ind">الكاشف</label>
+      <select id="ind">
+        <option value="ph">Phenolphthalein (8.2–10.0)</option>
+        <option value="mo">Methyl orange (3.1–4.4)</option>
+        <option value="btb">Bromothymol blue (6.0–7.6)</option>
+      </select>
+      <label class="f"><span data-k="vadded">حجم NaOH المضاف</span>: <span class="val" id="vbV"></span> mL</label>
+      <input type="range" id="vb" min="0" max="50" step="0.1" value="0">
+      <div class="btnrow">
+        <button class="primary" id="dropBtn" type="button" data-k="drop">+ قطرة (0.05 mL)</button>
+        <button id="mlBtn" type="button">+1.00 mL</button>
+        <button id="eqBtn" type="button" data-k="goeq">اذهب لنقطة التكافؤ</button>
+        <button id="resetTit" type="button" data-k="reset">إعادة</button>
+      </div>
+      <div class="result" id="titStats"></div>
+      <p class="note" id="titNote"></p>
+      <div class="btnrow"><button type="button" data-log="titration" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+    <div>
+      <div class="titvis">
+        <div class="burette"><div class="tube"><div class="fill" id="burFill"></div></div><div class="drop" id="dropEl"></div>NaOH</div>
+        <div class="erlen">
+          <svg viewBox="0 0 150 150"><path d="M62 8h26v34l42 88a10 10 0 0 1-9 14H29a10 10 0 0 1-9-14l42-88z" fill="rgba(160,210,230,.14)" stroke="#7d99a8" stroke-width="3"/><path id="flaskLiq" d="M40 96h70l18 38a8 8 0 0 1-7 12H29a8 8 0 0 1-7-12z" fill="#eef6f8"/></svg>
+          <div id="flaskLabel"></div>
+        </div>
+      </div>
+      <div class="phscale" id="phScale"><div class="phmark" id="phMark"></div></div>
+      <h3 data-k="curve">منحنى المعايرة pH مقابل الحجم</h3>
+      <canvas class="graph" id="titGraph"></canvas>
+      <p class="formula">Charge balance: [Na⁺] + [H⁺] = [OH⁻] + [anion⁻] &nbsp;·&nbsp; Kw = [H⁺][OH⁻] = 1.0×10⁻¹⁴ (25 °C)<br>V<sub>eq</sub> = C<sub>acid</sub>·V<sub>acid</sub> / C<sub>base</sub></p>
+    </div>
+  </div>
+</section>
+
+<!-- CONCENTRATION -->
+<section id="conc">
+  <h2><span class="crystal"></span><span data-k="t2">٢ · التركيز والتخفيف وتحضير المحاليل</span></h2>
+  <p class="lead" data-k="t2d">احسب الكتلة اللازمة لتحضير محلول، وخفّف محلولًا مركزًا بقانون التخفيف.</p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="اوزن الكتلة المحسوبة وذوّبها في ماء مقطر أقل من الحجم النهائي." data-en="Weigh the calculated mass; dissolve in less than the final volume."></li><li data-ar="انقل لدورق حجمي واشطف، ثم أكمل حتى العلامة وعينك بمستواها." data-en="Transfer to volumetric flask, rinse, make to the mark at eye level."></li><li data-ar="اقلب الدورق عدة مرات للخلط." data-en="Invert several times to mix."></li></ol></details>
+  <div class="grid">
+    <div>
+      <label class="f" data-k="solute">المادة المذابة</label>
+      <select id="solute">
+        <option value="58.44|#cfe8f2">NaCl — 58.44 g/mol</option>
+        <option value="180.16|#f5e6c8">Glucose C₆H₁₂O₆ — 180.16 g/mol</option>
+        <option value="249.68|#2f7fd0">CuSO₄·5H₂O — 249.68 g/mol</option>
+        <option value="40.00|#d9f0e2">NaOH — 40.00 g/mol</option>
+        <option value="98.08|#f2d7c9">H₂SO₄ — 98.08 g/mol</option>
+      </select>
+      <label class="f"><span data-k="targetM">التركيز المطلوب</span>: <span class="val" id="mV"></span> mol/L</label>
+      <input type="range" id="mConc" min="0.01" max="2" step="0.01" value="0.5">
+      <label class="f"><span data-k="vol">الحجم</span>: <span class="val" id="volV"></span> mL</label>
+      <input type="range" id="vol" min="50" max="1000" step="10" value="250">
+      <div class="result" id="concStats"></div>
+      <p class="formula">n = C·V &nbsp;·&nbsp; m = n·M &nbsp;·&nbsp; C₁V₁ = C₂V₂</p>
+      <h3 data-k="dil">التخفيف</h3>
+      <label class="f"><span data-k="c1">تركيز المحلول المركز C₁</span>: <span class="val" id="c1V"></span> mol/L</label>
+      <input type="range" id="c1" min="0.1" max="6" step="0.1" value="2">
+      <label class="f"><span data-k="v1">الحجم المأخوذ V₁</span>: <span class="val" id="v1V"></span> mL</label>
+      <input type="range" id="v1" min="1" max="100" step="1" value="25">
+      <label class="f"><span data-k="v2">الحجم النهائي V₂</span>: <span class="val" id="v2V"></span> mL</label>
+      <input type="range" id="v2" min="50" max="1000" step="10" value="250">
+      <div class="result" id="dilStats"></div>
+      <div class="btnrow"><button type="button" data-log="conc" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+    <div>
+      <div class="beaker"><div class="liq" id="concLiq"></div></div>
+      <p class="note" style="text-align:center" id="concCaption"></p>
+      <p class="note" data-k="concNote">الافتراضات: حجم المحلول = حجم المذيب تقريبًا عند التحضير في دورق حجمي حتى العلامة؛ أضف الحمض إلى الماء دائمًا وليس العكس.</p>
+    </div>
+  </div>
+</section>
+
+<!-- KINETICS -->
+<section id="kinetics">
+  <h2><span class="crystal amber"></span><span data-k="t3">٣ · حركية التفاعل ومعادلة أرهينيوس</span></h2>
+  <p class="lead" data-k="t3d">تفاعل A → نواتج. ثابت السرعة من أرهينيوس، والتركيز من قانون السرعة المتكامل — بلا ثوابت وهمية.</p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="ثبّت كل المتغيرات عدا واحدًا (التركيز أو الحرارة)." data-en="Keep all variables fixed except one (concentration or temperature)."></li><li data-ar="سجّل الزمن لاختفاء علامة/لون أو حجم الغاز كل فترة." data-en="Record time for a mark/colour to disappear, or gas volume at intervals."></li><li data-ar="ارسم التركيز مقابل الزمن وحدّد الرتبة من شكل المنحنى/عمر النصف." data-en="Plot concentration vs time; deduce order from curve shape/half-life."></li></ol></details>
+  <div class="grid">
+    <div>
+      <label class="f" data-k="order">رتبة التفاعل بالنسبة إلى A</label>
+      <select id="order"><option value="1">1 — first order</option><option value="2">2 — second order</option><option value="0">0 — zero order</option></select>
+      <label class="f"><span data-k="temp">درجة الحرارة</span>: <span class="val" id="tempV"></span> K</label>
+      <input type="range" id="temp" min="273" max="373" step="1" value="298">
+      <label class="f"><span data-k="ea">طاقة التنشيط Ea</span>: <span class="val" id="eaV"></span> kJ/mol</label>
+      <input type="range" id="ea" min="30" max="120" step="1" value="75">
+      <label class="f"><span data-k="afac">عامل التردد log₁₀A</span>: <span class="val" id="aV"></span></label>
+      <input type="range" id="afac" min="5" max="15" step="0.5" value="11">
+      <label class="f"><span data-k="a0">التركيز الابتدائي [A]₀</span>: <span class="val" id="a0V"></span> mol/L</label>
+      <input type="range" id="a0" min="0.1" max="2" step="0.1" value="1">
+      <label class="f"><span data-k="time">الزمن t</span>: <span class="val" id="timeV"></span> s</label>
+      <input type="range" id="ktime" min="0" max="600" step="5" value="60">
+      <div class="result" id="kinStats"></div>
+      <p class="formula">k = A·e<sup>−Ea/RT</sup>, R = 8.314 J·mol⁻¹·K⁻¹<br>rate = k[A]<sup>n</sup> · 1st: ln[A]=ln[A]₀−kt · 2nd: 1/[A]=1/[A]₀+kt · t½(1st)=ln2/k</p>
+      <div class="btnrow"><button type="button" data-log="kinetics" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+    <div><canvas class="graph" id="kinGraph"></canvas>
+    <p class="note" id="kinNote"></p></div>
+  </div>
+</section>
+
+<!-- GAS -->
+<section id="gas">
+  <h2><span class="crystal"></span><span data-k="t4">٤ · قوانين الغازات (PV = nRT)</span></h2>
+  <p class="lead" data-k="t4d">حرّك المكبس: غيّر الضغط والحرارة وعدد المولات، ويُحسب الحجم من معادلة الغاز المثالي.</p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="سجّل P وT وV مع تثبيت n، وانتظر الاتزان الحراري." data-en="Record P, T, V at fixed n; wait for thermal equilibrium."></li><li data-ar="غيّر متغيرًا واحدًا كل مرة." data-en="Change one variable at a time."></li><li data-ar="تحقق من PV/T = ثابت." data-en="Verify PV/T = constant."></li></ol></details>
+  <div class="grid">
+    <div>
+      <label class="f"><span data-k="press">الضغط P</span>: <span class="val" id="pV"></span> atm</label>
+      <input type="range" id="press" min="0.2" max="5" step="0.05" value="1">
+      <label class="f"><span data-k="gtemp">الحرارة T</span>: <span class="val" id="gtV"></span> K</label>
+      <input type="range" id="gtemp" min="200" max="500" step="0.05" value="273.15">
+      <label class="f"><span data-k="moles">عدد المولات n</span>: <span class="val" id="nV"></span> mol</label>
+      <input type="range" id="moles" min="0.1" max="5" step="0.1" value="1">
+      <div class="btnrow">
+        <button type="button" id="stpBtn">STP (273.15 K, 1 atm)</button>
+        <button type="button" id="rtpBtn">RTP (298 K, 1 atm)</button>
+      </div>
+      <div class="result" id="gasStats"></div>
+      <p class="formula">PV = nRT, R = 0.082057 L·atm·mol⁻¹·K⁻¹ = 8.314 J·mol⁻¹·K⁻¹<br>Boyle: P₁V₁=P₂V₂ (T const) · Charles: V₁/T₁=V₂/T₂ (P const)</p>
+      <p class="note" data-k="gasNote">تحقق: 1 mol عند STP يشغل 22.41 L. الافتراض: غاز مثالي (جسيمات بلا حجم ولا تجاذب) — تقريب جيد عند الضغوط المنخفضة.</p>
+      <div class="btnrow"><button type="button" data-log="gas" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+    <div>
+      <div class="piston"><div class="cyl"><div class="gas" id="gasFill"></div><div class="head" id="pistonHead"></div></div>
+      <p class="note" id="pistonLabel"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ELECTRO -->
+<section id="electro">
+  <h2><span class="crystal pink"></span><span data-k="t5">٥ · الكهروكيمياء — خلية دانيال</span></h2>
+  <p class="lead" data-k="t5d">Zn | Zn²⁺ ‖ Cu²⁺ | Cu. جهد الخلية القياسي 1.10 V، ويتغير مع التركيز بمعادلة نيرنست.</p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="نظّف القطبين بورق صنفرة واشطفهما." data-en="Clean electrodes with emery paper and rinse."></li><li data-ar="صِل الجسر الملحي والفولتميتر عالي المقاومة." data-en="Connect salt bridge and high-resistance voltmeter."></li><li data-ar="سجّل E فورًا قبل استقطاب الخلية." data-en="Record E immediately before polarisation."></li></ol></details>
+  <div class="grid">
+    <div>
+      <label class="f">[Zn²⁺]: <span class="val" id="znV"></span> mol/L</label>
+      <input type="range" id="zn" min="-3" max="0" step="0.1" value="0">
+      <label class="f">[Cu²⁺]: <span class="val" id="cuV"></span> mol/L</label>
+      <input type="range" id="cu" min="-3" max="0" step="0.1" value="0">
+      <label class="f"><span data-k="temp">درجة الحرارة</span>: <span class="val" id="etV"></span> K</label>
+      <input type="range" id="etemp" min="273" max="343" step="1" value="298">
+      <div class="result" id="cellStats"></div>
+      <p class="formula">E°cell = E°cathode − E°anode = (+0.34) − (−0.76) = +1.10 V<br>E = E° − (RT/2F)·ln([Zn²⁺]/[Cu²⁺]), F = 96485 C/mol<br>Anode (−): Zn → Zn²⁺ + 2e⁻ · Cathode (+): Cu²⁺ + 2e⁻ → Cu</p>
+      <p class="note" data-k="cellNote">الإلكترونات تسري في السلك الخارجي من الخارصين (المصعد) إلى النحاس (المهبط)؛ الجسر الملحي يكمل الدائرة بالأيونات. ΔG° = −nFE°.</p>
+      <div class="btnrow"><button type="button" data-log="electro" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+    <div>
+      <div class="cell">
+        <div class="half"><div class="cup"><div class="rod" style="background:#9aa7ad"></div><div class="sol" style="background:#e8f1f4"></div></div>Zn(s) / ZnSO₄</div>
+        <div class="meter" id="voltmeter">1.10 V</div>
+        <div class="half"><div class="cup"><div class="rod" style="background:#c47b4a"></div><div class="sol" id="cuSol" style="background:#2f7fd0"></div></div>Cu(s) / CuSO₄</div>
+      </div>
+      <p class="note" style="text-align:center" dir="ltr">e⁻ flow: Zn ───────▶ Cu &nbsp;·&nbsp; salt bridge: KNO₃</p>
+    </div>
+  </div>
+</section>
+
+<!-- FLAME + PRECIP -->
+<section id="qual">
+  <h2><span class="crystal amber"></span><span data-k="t6">٦ · التحليل الوصفي: اللهب والترسيب</span></h2>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol><li data-ar="نظّف سلك النيكروم بـ HCl المركز بين كل اختبار لهب." data-en="Clean nichrome wire with conc. HCl between flame tests."></li><li data-ar="لترسيب: اخلط محاليل مخففة بكميات صغيرة وسجّل لون الراسب." data-en="For precipitation: mix small volumes of dilute solutions; record precipitate colour."></li><li data-ar="اكتب المعادلة الأيونية الصافية مع الحالات (aq)/(s)." data-en="Write the net ionic equation with state symbols (aq)/(s)."></li></ol></details>
+  <div class="grid">
+    <div>
+      <h3 data-k="flameT">اختبار اللهب لأيونات الفلزات</h3>
+      <label class="f" data-k="cation">الأيون</label>
+      <select id="flameIon">
+        <option value="Li">Li⁺ — Lithium</option><option value="Na" selected>Na⁺ — Sodium</option>
+        <option value="K">K⁺ — Potassium</option><option value="Ca">Ca²⁺ — Calcium</option>
+        <option value="Sr">Sr²⁺ — Strontium</option><option value="Ba">Ba²⁺ — Barium</option>
+        <option value="Cu">Cu²⁺ — Copper</option>
+      </select>
+      <div class="flamewrap" style="margin-top:14px"><div class="flame" id="flameEl"></div><p class="note" id="flameNote"></p></div>
+      <p class="note" data-k="flameHow">الطريقة: نظّف سلك النيكروم بحمض HCl المركز، اغمسه في العينة وعرّضه لحافة لهب بنزن الأزرق. لون الصوديوم الأصفر القوي قد يحجب ألوانًا أخرى — زجاج الكوبالت الأزرق يحجبه عند اختبار البوتاسيوم.</p>
+    </div>
+    <div>
+      <h3 data-k="pptT">تفاعلات الترسيب</h3>
+      <label class="f" data-k="solA">المحلول أ</label>
+      <select id="solA">
+        <option>AgNO₃</option><option>BaCl₂</option><option>Pb(NO₃)₂</option><option>CuSO₄</option>
+        <option>FeCl₃</option><option>CaCl₂</option><option>NaCl</option><option>ZnSO₄</option>
+      </select>
+      <label class="f" data-k="solB">المحلول ب</label>
+      <select id="solB">
+        <option>NaCl</option><option>Na₂SO₄</option><option>KI</option><option>NaOH</option>
+        <option>Na₂CO₃</option><option>KNO₃</option><option>NH₄Cl</option>
+      </select>
+      <div class="tube" style="margin-top:14px"><div class="mix" id="mixLiq"></div><div class="ppt" id="pptLayer"></div></div>
+      <div class="result" id="pptStats"></div>
+      <p class="note" id="pptNote"></p>
+      <div class="btnrow"><button type="button" data-log="qual" data-k="log">سجّل في الدفتر</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CALORIMETRY -->
+<section id="thermo">
+  <h2><span class="crystal amber"></span><span data-ar="٧ · قياس الحرارة والإنثالبي ΔH" data-en="7 · Calorimetry &amp; enthalpy ΔH"></span></h2>
+  <p class="lead" data-ar="كوب بوليستيرين كمسعر: q = mcΔT ثم ΔH = −q/n. الإشارة: ارتفاع الحرارة = طارد للحرارة (ΔH سالب)." data-en="Polystyrene-cup calorimeter: q = mcΔT, then ΔH = −q/n. Temperature rise = exothermic (ΔH negative)."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="قس 50 mL من المحلول في الكوب وسجّل الحرارة الابتدائية." data-en="Measure 50 mL of solution into the cup and record the initial temperature."></li>
+    <li data-ar="أضف المادة الثانية بسرعة وقلّب وسجّل أعلى/أدنى حرارة." data-en="Add the second substance quickly, stir, and record the highest/lowest temperature."></li>
+    <li data-ar="احسب ΔT ثم q ثم اقسم على عدد المولات المحدِّدة." data-en="Calculate ΔT, then q, then divide by the limiting moles."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="التفاعل (ΔH مرجعي)" data-en="Reaction (reference ΔH)"></label>
+    <select id="calRxn">
+      <option value="-57.1">HCl + NaOH → NaCl + H₂O · −57.1 kJ/mol</option>
+      <option value="-44.5">NaOH(s) dissolution · −44.5 kJ/mol</option>
+      <option value="25.7">NH₄NO₃(s) dissolution · +25.7 kJ/mol</option>
+      <option value="-218">Zn + CuSO₄ · −218 kJ/mol</option>
+      <option value="-1367">C₂H₅OH combustion · −1367 kJ/mol</option>
+    </select>
+    <label class="f"><span data-ar="كتلة المحلول m" data-en="Solution mass m"></span>: <span class="val" id="calMV"></span> g</label>
+    <input type="range" id="calM" min="25" max="200" step="5" value="100">
+    <label class="f"><span data-ar="تغير الحرارة المقاس ΔT" data-en="Measured ΔT"></span>: <span class="val" id="calDTV"></span> °C</label>
+    <input type="range" id="calDT" min="-12" max="20" step="0.1" value="6.8">
+    <label class="f"><span data-ar="مولات المادة المحدِّدة n" data-en="Limiting moles n"></span>: <span class="val" id="calNV"></span> mol</label>
+    <input type="range" id="calN" min="0.01" max="0.5" step="0.01" value="0.05">
+    <div class="result" id="calStats"></div>
+    <p class="formula">q = m·c·ΔT, c = 4.18 J·g⁻¹·°C⁻¹ · ΔH = −q/n</p>
+    <p class="note" id="calNote"></p>
+    <div class="btnrow"><button type="button" data-log="thermo" data-k="log"></button></div>
+  </div><div>
+    <div class="beaker"><div class="liq" id="calLiq" style="height:65%"></div></div>
+    <p class="note" style="text-align:center" id="calCaption"></p>
+    <p class="note" data-ar="مصادر الخطأ: فقد حرارة للهواء والكوب، وعدم اكتمال الاحتراق/التفاعل — لذلك |ΔH التجريبي| غالبًا أصغر من المرجعي." data-en="Error sources: heat loss to air/cup and incomplete reaction — so |experimental ΔH| is usually smaller than the reference value."></p>
+  </div></div>
+</section>
+
+<!-- EQUILIBRIUM -->
+<section id="equil">
+  <h2><span class="crystal"></span><span data-ar="٨ · الاتزان ومبدأ لوشاتيليه" data-en="8 · Equilibrium &amp; Le Chatelier"></span></h2>
+  <p class="lead" data-ar="غيّر الحرارة والضغط والتركيز ولاحظ اتجاه الإزاحة، مع Kc من معادلة فان هوف." data-en="Change temperature, pressure and concentration; watch the shift, with Kc from the van't Hoff equation."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="اكتب التفاعل وحدّد هل هو طارد أم ماص للحرارة وعدد مولات الغاز." data-en="Write the reaction; note exothermic/endothermic and gas moles."></li>
+    <li data-ar="طبّق تغييرًا واحدًا كل مرة وتنبأ بالإزاحة قبل تحريك المنزلق." data-en="Apply one change at a time and predict the shift before moving the slider."></li>
+    <li data-ar="فسّر: النظام يعاكس التغيير جزئيًا." data-en="Explain: the system partially opposes the change."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="التفاعل" data-en="Reaction"></label>
+    <select id="eqRxn">
+      <option value="haber">N₂ + 3H₂ ⇌ 2NH₃ · ΔH = −92 kJ/mol</option>
+      <option value="n2o4">N₂O₄ ⇌ 2NO₂ · ΔH = +57 kJ/mol</option>
+      <option value="caco3">CaCO₃(s) ⇌ CaO(s) + CO₂ · ΔH = +178 kJ/mol</option>
+    </select>
+    <label class="f"><span data-ar="درجة الحرارة" data-en="Temperature"></span>: <span class="val" id="eqTV"></span> K</label>
+    <input type="range" id="eqT" min="250" max="800" step="5" value="298">
+    <label class="f"><span data-ar="الضغط" data-en="Pressure"></span>: <span class="val" id="eqPV"></span> atm</label>
+    <input type="range" id="eqP" min="0.5" max="50" step="0.5" value="1">
+    <label class="f" data-ar="إضافة / إزالة" data-en="Add / remove"></label>
+    <select id="eqAdd">
+      <option value="none" data-ar="لا تغيير" data-en="No change"></option>
+      <option value="reactant" data-ar="إضافة متفاعل" data-en="Add reactant"></option>
+      <option value="product" data-ar="إضافة ناتج" data-en="Add product"></option>
+      <option value="removeProduct" data-ar="إزالة ناتج" data-en="Remove product"></option>
+      <option value="catalyst" data-ar="إضافة عامل حفاز" data-en="Add catalyst"></option>
+    </select>
+    <div class="result" id="eqStats"></div>
+    <p class="formula">ln(K₂/K₁) = −ΔH/R · (1/T₂ − 1/T₁) · Q &lt; K ⇒ forward · Q &gt; K ⇒ reverse</p>
+    <p class="note" id="eqNote"></p>
+    <div class="btnrow"><button type="button" data-log="equil" data-k="log"></button></div>
+  </div><div>
+    <div class="shiftviz" id="eqViz"></div>
+    <p class="note" data-ar="العامل الحفاز يسرّع الوصول للاتزان في الاتجاهين ولا يغيّر Kc ولا الموضع." data-en="A catalyst speeds up reaching equilibrium both ways; it changes neither Kc nor position."></p>
+  </div></div>
+</section>
+
+<!-- BUFFERS -->
+<section id="buffer">
+  <h2><span class="crystal pink"></span><span data-ar="٩ · المحاليل المنظمة (البفر)" data-en="9 · Buffer solutions"></span></h2>
+  <p class="lead" data-ar="حمض ضعيف + ملحه: pH من هندرسون–هاسلبالخ، واختبر مقاومته لإضافة حمض/قاعدة قوية (100 mL)." data-en="Weak acid + its salt: pH from Henderson–Hasselbalch; test resistance to strong acid/base (100 mL)."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="اخلط الحمض الضعيف وملحه بنسب معلومة وقس pH." data-en="Mix weak acid and its salt in known ratio and measure pH."></li>
+    <li data-ar="أضف كمية صغيرة من HCl أو NaOH وقارن تغير pH بالماء." data-en="Add a little HCl or NaOH and compare ΔpH with water."></li>
+    <li data-ar="فسّر بمعادلتي امتصاص H⁺ وOH⁻." data-en="Explain with the H⁺/OH⁻ absorption equations."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="نظام البفر" data-en="Buffer system"></label>
+    <select id="bufSys">
+      <option value="4.76">CH₃COOH / CH₃COO⁻ · pKa 4.76</option>
+      <option value="3.75">HCOOH / HCOO⁻ · pKa 3.75</option>
+      <option value="6.35">H₂CO₃ / HCO₃⁻ · pKa 6.35</option>
+      <option value="9.25">NH₄⁺ / NH₃ · pKa 9.25</option>
+    </select>
+    <label class="f"><span data-ar="نسبة [A⁻]/[HA]" data-en="Ratio [A⁻]/[HA]"></span>: <span class="val" id="bufRV"></span></label>
+    <input type="range" id="bufRatio" min="-1" max="1" step="0.05" value="0">
+    <label class="f"><span data-ar="التركيز الكلي" data-en="Total concentration"></span>: <span class="val" id="bufCV"></span> mol/L</label>
+    <input type="range" id="bufC" min="0.02" max="1" step="0.02" value="0.2">
+    <label class="f"><span data-ar="إضافة قوية (+ قاعدة / − حمض)" data-en="Strong addition (+ base / − acid)"></span>: <span class="val" id="bufAddV"></span> mmol</label>
+    <input type="range" id="bufAdd" min="-10" max="10" step="0.5" value="0">
+    <div class="result" id="bufStats"></div>
+    <p class="formula">pH = pKa + log([A⁻]/[HA]) · A⁻ + H⁺ → HA · HA + OH⁻ → A⁻ + H₂O</p>
+    <p class="note" id="bufNote"></p>
+    <div class="btnrow"><button type="button" data-log="buffer" data-k="log"></button></div>
+  </div><div>
+    <div class="beaker"><div class="liq" id="bufLiq" style="height:68%"></div></div>
+    <p class="note" style="text-align:center" id="bufCaption"></p>
+  </div></div>
+</section>
+
+<!-- Ksp -->
+<section id="ksp">
+  <h2><span class="crystal"></span><span data-ar="١٠ · الذوبانية وحاصل الذوبان Ksp" data-en="10 · Solubility &amp; Ksp"></span></h2>
+  <p class="lead" data-ar="الذوبانية المولية من Ksp، وتأثير الأيون المشترك، والتنبؤ بالترسيب من مقارنة Q بـ Ksp عند 25 °C." data-en="Molar solubility from Ksp, common-ion effect, and predicting precipitation by comparing Q with Ksp at 25 °C."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="اكتب معادلة الذوبان وتعبير Ksp بدلالة s." data-en="Write the dissolution equation and Ksp in terms of s."></li>
+    <li data-ar="حلّ من أجل s ثم حوّل إلى g/L بالكتلة المولية." data-en="Solve for s, then convert to g/L using molar mass."></li>
+    <li data-ar="للترسيب: احسب Q وقارنه بـ Ksp." data-en="For precipitation: calculate Q and compare with Ksp."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="الملح شحيح الذوبان" data-en="Sparingly soluble salt"></label>
+    <select id="kspSalt">
+      <option value="AgCl|1.8e-10|1|1|143.32">AgCl · Ksp 1.8×10⁻¹⁰</option>
+      <option value="BaSO₄|1.1e-10|1|1|233.39">BaSO₄ · Ksp 1.1×10⁻¹⁰</option>
+      <option value="CaCO₃|3.3e-9|1|1|100.09">CaCO₃ · Ksp 3.3×10⁻⁹</option>
+      <option value="PbI₂|9.8e-9|1|2|461.01">PbI₂ · Ksp 9.8×10⁻⁹</option>
+      <option value="CaF₂|3.9e-11|1|2|78.07">CaF₂ · Ksp 3.9×10⁻¹¹</option>
+      <option value="Mg(OH)₂|5.6e-12|1|2|58.32">Mg(OH)₂ · Ksp 5.6×10⁻¹²</option>
+    </select>
+    <label class="f"><span data-ar="تركيز الأيون المشترك (الأنيون)" data-en="Common-ion (anion) concentration"></span>: <span class="val" id="kspComV"></span> mol/L</label>
+    <input type="range" id="kspCommon" min="-4" max="-0.3" step="0.1" value="-4">
+    <label class="f"><span data-ar="[الكاتيون] في اختبار Q" data-en="[cation] in Q test"></span>: <span class="val" id="kspCatV"></span> mol/L</label>
+    <input type="range" id="kspCat" min="-5" max="-1" step="0.1" value="-3">
+    <label class="f"><span data-ar="[الأنيون] في اختبار Q" data-en="[anion] in Q test"></span>: <span class="val" id="kspAnV"></span> mol/L</label>
+    <input type="range" id="kspAn" min="-5" max="-1" step="0.1" value="-3">
+    <div class="result" id="kspStats"></div>
+    <p class="note" id="kspNote"></p>
+    <div class="btnrow"><button type="button" data-log="ksp" data-k="log"></button></div>
+  </div><div>
+    <div class="tube"><div class="mix" style="background:#e6f0f4"></div><div class="ppt" id="kspPpt"></div></div>
+    <p class="note" style="text-align:center" id="kspCaption"></p>
+  </div></div>
+</section>
+
+<!-- ELECTROLYSIS -->
+<section id="electrolysis">
+  <h2><span class="crystal amber"></span><span data-ar="١١ · التحليل الكهربائي وقوانين فاراداي" data-en="11 · Electrolysis &amp; Faraday's laws"></span></h2>
+  <p class="lead" data-ar="Q = It، ومولات الإلكترونات = Q/F، وكتلة المترسب من نصف التفاعل." data-en="Q = It, moles of electrons = Q/F, deposited mass from the half-equation."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="صِل الخلية بمصدر DC وأمبيرمتر على التوالي، واوزن المهبط قبلًا." data-en="Connect the cell to DC with an ammeter in series; weigh the cathode first."></li>
+    <li data-ar="مرّر تيارًا ثابتًا زمنًا معلومًا وسجّل المشاهدات عند القطبين." data-en="Pass a steady current for a known time; record observations at both electrodes."></li>
+    <li data-ar="جفّف المهبط واوزن، وقارن الزيادة بحساب فاراداي." data-en="Dry and reweigh the cathode; compare the gain with Faraday's calculation."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="الإلكتروليت (أقطاب خاملة)" data-en="Electrolyte (inert electrodes)"></label>
+    <select id="elyte">
+      <option value="cu">CuSO₄(aq) — Cu at cathode, O₂ at anode</option>
+      <option value="water">H₂O + H₂SO₄ dilute — H₂ + O₂</option>
+      <option value="nacl">NaCl(aq) conc. — H₂ + Cl₂</option>
+      <option value="ag">AgNO₃(aq) — Ag at cathode, O₂ at anode</option>
+      <option value="zn">ZnSO₄(aq) — Zn at cathode, O₂ at anode</option>
+    </select>
+    <label class="f"><span data-ar="التيار I" data-en="Current I"></span>: <span class="val" id="elyIV"></span> A</label>
+    <input type="range" id="elyI" min="0.1" max="5" step="0.1" value="1.5">
+    <label class="f"><span data-ar="الزمن t" data-en="Time t"></span>: <span class="val" id="elyTV"></span> min</label>
+    <input type="range" id="elyT" min="1" max="120" step="1" value="20">
+    <div class="result" id="elyStats"></div>
+    <p class="formula">Q = I·t · n(e⁻) = Q/F, F = 96485 C/mol · m = n·M</p>
+    <p class="note" id="elyNote"></p>
+    <div class="btnrow"><button type="button" data-log="electrolysis" data-k="log"></button></div>
+  </div><div>
+    <div class="cell">
+      <div class="half"><div class="cup"><div class="rod" id="elyCathRod" style="background:#9aa7ad"></div><div class="sol" id="elySol" style="background:#bcd9f2"></div></div><span id="elyCathLbl"></span></div>
+      <div class="meter" id="elyMeter"></div>
+      <div class="half"><div class="cup"><div class="rod" style="background:#444"></div><div class="sol" id="elySol2" style="background:#bcd9f2"></div></div><span id="elyAnLbl"></span></div>
+    </div>
+    <p class="note" style="text-align:center" data-ar="في التحليل الكهربائي: المهبط (−) اختزال، المصعد (+) أكسدة. OIL RIG." data-en="In electrolysis: cathode (−) reduction, anode (+) oxidation. OIL RIG."></p>
+  </div></div>
+</section>
+
+<!-- CHROMATOGRAPHY -->
+<section id="chroma">
+  <h2><span class="crystal pink"></span><span data-ar="١٢ · الكروماتوغرافيا وقيمة Rf" data-en="12 · Chromatography &amp; Rf values"></span></h2>
+  <p class="lead" data-ar="Rf = مسافة البقعة ÷ مسافة جبهة المذيب — بصمة للمادة في مذيب معين." data-en="Rf = distance moved by spot ÷ distance moved by solvent front — a fingerprint in a given solvent."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="ارسم خط البداية بقلم رصاص وضع بقعة صغيرة مركزة." data-en="Draw the baseline in pencil and spot a small concentrated drop."></li>
+    <li data-ar="ضع الورقة في المذيب دون أن تلمس البقعةُ المذيبَ، وغطِّ الكأس." data-en="Place in solvent below the spot level and cover the beaker."></li>
+    <li data-ar="علّم جبهة المذيب فورًا وقس المسافتين واحسب Rf." data-en="Mark the solvent front immediately, measure both distances, calculate Rf."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="صبغة / مادة مرجعية" data-en="Dye / reference substance"></label>
+    <select id="chrDye">
+      <option value="0.15|#d32f2f">Red dye A · Rf 0.15</option>
+      <option value="0.42|#f2a531">Orange dye B · Rf 0.42</option>
+      <option value="0.65|#43a047">Green dye C · Rf 0.65</option>
+      <option value="0.85|#1e88e5">Blue dye D · Rf 0.85</option>
+    </select>
+    <label class="f"><span data-ar="مسافة جبهة المذيب" data-en="Solvent-front distance"></span>: <span class="val" id="chrFrontV"></span> cm</label>
+    <input type="range" id="chrFront" min="4" max="15" step="0.1" value="10">
+    <label class="f"><span data-ar="مسافة بقعة المجهول" data-en="Unknown spot distance"></span>: <span class="val" id="chrSpotV"></span> cm</label>
+    <input type="range" id="chrSpot" min="0.2" max="15" step="0.1" value="4.2">
+    <div class="result" id="chrStats"></div>
+    <p class="note" id="chrNote"></p>
+    <div class="btnrow"><button type="button" data-log="chroma" data-k="log"></button></div>
+  </div><div>
+    <div class="strip"><div class="frontline" id="chrFrontLine"></div>
+      <div class="spot" id="chrRefSpot"></div><div class="spot unknown" id="chrUnkSpot"></div>
+      <div class="baseline"></div></div>
+    <p class="note" style="text-align:center" data-ar="يسار: مرجعي · يمين (إطار): مجهول" data-en="Left: reference · Right (ring): unknown"></p>
+  </div></div>
+</section>
+
+<!-- SPECTROSCOPY -->
+<section id="spectro">
+  <h2><span class="crystal"></span><span data-ar="١٣ · المطيافية وقانون بير–لامبرت" data-en="13 · Spectroscopy &amp; Beer–Lambert law"></span></h2>
+  <p class="lead" data-ar="الامتصاصية A = εlc. ابنِ منحنى معايرة ثم حدّد تركيز مجهول من امتصاصيته." data-en="Absorbance A = εlc. Build a calibration curve, then find an unknown concentration from its absorbance."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="صفّر الجهاز بمذيب نقي (blank) عند λmax." data-en="Zero the instrument with a pure-solvent blank at λmax."></li>
+    <li data-ar="قس امتصاصية محاليل قياسية وارسم A مقابل c." data-en="Measure standards and plot A against c."></li>
+    <li data-ar="قس المجهول واقرأ تركيزه من المنحنى (داخل مداه)." data-en="Measure the unknown and read its concentration from the curve (within range)."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="المادة الملونة" data-en="Coloured species"></label>
+    <select id="spSpecies">
+      <option value="2400|#7b3fe4|525">KMnO₄ · ε≈2400 L·mol⁻¹·cm⁻¹ · λmax 525 nm</option>
+      <option value="11000|#e0523a|470">Fe(SCN)²⁺ · ε≈11000 · λmax 470 nm</option>
+      <option value="27000|#f2a531|464">Methyl orange · ε≈27000 · λmax 464 nm</option>
+    </select>
+    <label class="f"><span data-ar="التركيز c" data-en="Concentration c"></span>: <span class="val" id="spCV"></span> mmol/L</label>
+    <input type="range" id="spC" min="0.01" max="0.6" step="0.01" value="0.25">
+    <label class="f"><span data-ar="طول المسار l" data-en="Path length l"></span>: <span class="val" id="spLV"></span> cm</label>
+    <input type="range" id="spL" min="0.5" max="5" step="0.5" value="1">
+    <label class="f"><span data-ar="امتصاصية المجهول" data-en="Unknown absorbance"></span>: <span class="val" id="spAV"></span></label>
+    <input type="range" id="spAunk" min="0.02" max="2" step="0.01" value="0.6">
+    <div class="result" id="spStats"></div>
+    <p class="formula">A = ε·l·c = −log₁₀(T) · %T = 100·10<sup>−A</sup></p>
+    <p class="note" id="spNote"></p>
+    <div class="btnrow"><button type="button" data-log="spectro" data-k="log"></button></div>
+  </div><div>
+    <div class="beaker" style="height:130px"><div class="liq" id="spLiq" style="height:80%"></div></div>
+    <canvas class="graph" id="spGraph" style="margin-top:12px"></canvas>
+  </div></div>
+</section>
+
+<!-- ORGANIC -->
+<section id="organic">
+  <h2><span class="crystal amber"></span><span data-ar="١٤ · الكيمياء العضوية: اختبارات المجموعات الوظيفية" data-en="14 · Organic chemistry: functional-group tests"></span></h2>
+  <p class="lead" data-ar="اختر مركبًا واختبارًا ولاحظ المشاهدة والاستنتاج — كما في التحليل العضوي الوصفي." data-en="Choose a compound and a test; observe the result and conclusion, as in qualitative organic analysis."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="ابدأ باختبارات غير متلفة: الذوبانية، pH، ثم الكواشف النوعية." data-en="Start with non-destructive tests: solubility, pH, then specific reagents."></li>
+    <li data-ar="سجّل المشاهدة بدقة (لون، غاز، راسب، رائحة) قبل الاستنتاج." data-en="Record the exact observation (colour, gas, precipitate, smell) before concluding."></li>
+    <li data-ar="أكّد بنتيجة اختبار ثانٍ مستقل." data-en="Confirm with a second independent test."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="المركب" data-en="Compound"></label>
+    <select id="orgComp">
+      <option value="alkene">Ethene / cyclohexene (C=C)</option>
+      <option value="alkane">Hexane (alkane)</option>
+      <option value="alcohol">Ethanol (1° alcohol)</option>
+      <option value="aldehyde">Ethanal / glucose (aldehyde)</option>
+      <option value="ketone">Propanone (ketone)</option>
+      <option value="acid">Ethanoic acid (carboxylic acid)</option>
+      <option value="ester">Ethyl ethanoate (ester)</option>
+      <option value="phenol">Phenol</option>
+    </select>
+    <label class="f" data-ar="الاختبار" data-en="Test"></label>
+    <select id="orgTest">
+      <option value="br2">Bromine water Br₂(aq)</option>
+      <option value="tollens">Tollens' reagent (warm)</option>
+      <option value="dichromate">Acidified K₂Cr₂O₇ (warm)</option>
+      <option value="carbonate">Na₂CO₃(aq)</option>
+      <option value="fecl3">FeCl₃(aq) neutral</option>
+      <option value="na">Sodium metal (dry)</option>
+    </select>
+    <div class="result" id="orgStats"></div>
+    <p class="note" id="orgNote"></p>
+    <div class="btnrow"><button type="button" data-log="organic" data-k="log"></button></div>
+  </div><div>
+    <div class="tube"><div class="mix" id="orgLiq"></div><div class="ppt" id="orgPpt"></div></div>
+    <p class="note" style="text-align:center" id="orgCaption"></p>
+  </div></div>
+</section>
+
+<!-- QUALITATIVE 2 -->
+<section id="qual2">
+  <h2><span class="crystal pink"></span><span data-ar="١٥ · التحليل الوصفي: الكاتيونات والأنيونات" data-en="15 · Qualitative analysis: cations &amp; anions"></span></h2>
+  <p class="lead" data-ar="اختبارات NaOH وNH₃ للكاتيونات، واختبارات مؤكدة للأنيونات الشائعة." data-en="NaOH and NH₃ tests for cations, plus confirmatory tests for common anions."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="أضف الكاشف قطرة قطرة ثم بزيادة، وسجّل في الحالتين." data-en="Add reagent dropwise, then in excess; record both."></li>
+    <li data-ar="للأنيونات: حمّض أولًا لإزالة الكربونات قبل اختبار الكبريتات/الهاليد." data-en="For anions: acidify first to remove carbonate before sulfate/halide tests."></li>
+    <li data-ar="قارن بجدول المشاهدات القياسي واكتب المعادلة الأيونية." data-en="Compare with the standard observation table and write the ionic equation."></li></ol></details>
+  <div class="grid"><div>
+    <h3 data-ar="كاتيون + NaOH / NH₃" data-en="Cation + NaOH / NH₃"></h3>
+    <label class="f" data-ar="الكاتيون" data-en="Cation"></label>
+    <select id="catIon">
+      <option>Cu²⁺</option><option>Fe²⁺</option><option>Fe³⁺</option><option>Zn²⁺</option>
+      <option>Al³⁺</option><option>Ca²⁺</option><option>NH₄⁺</option><option>Cr³⁺</option>
+    </select>
+    <label class="f" data-ar="الكاشف" data-en="Reagent"></label>
+    <select id="catReagent"><option value="naoh">NaOH(aq) excess</option><option value="nh3">NH₃(aq) excess</option></select>
+    <div class="result" id="catStats"></div>
+  </div><div>
+    <h3 data-ar="اختبار أنيون مؤكد" data-en="Confirmatory anion test"></h3>
+    <label class="f" data-ar="الأنيون" data-en="Anion"></label>
+    <select id="anIon">
+      <option value="co3">CO₃²⁻ carbonate</option><option value="so4">SO₄²⁻ sulfate</option>
+      <option value="cl">Cl⁻ chloride</option><option value="br">Br⁻ bromide</option>
+      <option value="i">I⁻ iodide</option><option value="no3">NO₃⁻ nitrate</option>
+      <option value="so3">SO₃²⁻ sulfite</option>
+    </select>
+    <div class="result" id="anStats"></div>
+    <p class="note" id="anNote"></p>
+    <div class="btnrow"><button type="button" data-log="qual2" data-k="log"></button></div>
+  </div></div>
+</section>
+
+<!-- PERIODIC TRENDS -->
+<section id="trends">
+  <h2><span class="crystal"></span><span data-ar="١٦ · الجدول الدوري والاتجاهات الدورية" data-en="16 · Periodic table &amp; periodic trends"></span></h2>
+  <p class="lead" data-ar="نصف القطر الذري، طاقة التأين الأولى، والسالبية الكهربية — وقارن عنصرين." data-en="Atomic radius, first ionisation energy and electronegativity — and compare two elements."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="اختر عنصرين من نفس الدورة أو المجموعة." data-en="Choose two elements from the same period or group."></li>
+    <li data-ar="قارن الشحنة النووية والحجب وعدد الأغلفة." data-en="Compare nuclear charge, shielding and number of shells."></li>
+    <li data-ar="فسّر الاتجاه بجذب النواة لإلكترونات الغلاف الخارجي." data-en="Explain the trend by nuclear attraction for outer electrons."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="العنصر أ" data-en="Element A"></label>
+    <select id="elA"></select>
+    <label class="f" data-ar="العنصر ب (للمقارنة)" data-en="Element B (compare)"></label>
+    <select id="elB"></select>
+    <div class="result" id="trendStats"></div>
+    <p class="note" id="trendNote"></p>
+    <div class="btnrow"><button type="button" data-log="trends" data-k="log"></button></div>
+  </div><div>
+    <canvas class="graph" id="trendGraph"></canvas>
+    <p class="note" data-ar="طاقة التأين الأولى عبر الدورة الثالثة (kJ/mol) — لاحظ الهبوطين عند Mg→Al وP→S بسبب الأغلفة الفرعية." data-en="First ionisation energy across Period 3 (kJ/mol) — note the dips Mg→Al and P→S from subshells."></p>
+  </div></div>
+</section>
+
+<!-- STOICHIOMETRY -->
+<section id="stoich">
+  <h2><span class="crystal amber"></span><span data-ar="١٧ · الحسابات الكيميائية والعامل المحدِّد" data-en="17 · Stoichiometry &amp; limiting reagent"></span></h2>
+  <p class="lead" data-ar="من الكتل إلى المولات، حدّد المحدِّد، واحسب الناتج النظري ونسبة الناتج المئوية." data-en="From masses to moles: find the limiting reagent, theoretical yield and percentage yield."></p>
+  <details class="steps"><summary data-ar="خطوات الطالب" data-en="Student instructions"></summary><ol>
+    <li data-ar="وازن المعادلة واكتب النسبة المولية." data-en="Balance the equation and write the mole ratio."></li>
+    <li data-ar="حوّل كل كتلة إلى مولات واقسم على معاملها — الأصغر هو المحدِّد." data-en="Convert each mass to moles and divide by its coefficient — smallest is limiting."></li>
+    <li data-ar="احسب كتلة الناتج النظرية ثم قارن بالفعلية." data-en="Calculate theoretical product mass, then compare with actual."></li></ol></details>
+  <div class="grid"><div>
+    <label class="f" data-ar="التفاعل" data-en="Reaction"></label>
+    <select id="stRxn">
+      <option value="water">2H₂ + O₂ → 2H₂O</option>
+      <option value="ammonia">N₂ + 3H₂ → 2NH₃</option>
+      <option value="caco3">CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O</option>
+      <option value="copper">2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu</option>
+      <option value="iron">Fe₂O₃ + 3CO → 2Fe + 3CO₂</option>
+    </select>
+    <label class="f"><span id="stALbl"></span>: <span class="val" id="stAV"></span> g</label>
+    <input type="range" id="stA" min="1" max="200" step="1" value="10">
+    <label class="f"><span id="stBLbl"></span>: <span class="val" id="stBV"></span> g</label>
+    <input type="range" id="stB" min="1" max="300" step="1" value="80">
+    <label class="f"><span data-ar="الكتلة الفعلية للناتج" data-en="Actual product mass"></span>: <span class="val" id="stActV"></span> g</label>
+    <input type="range" id="stActual" min="0" max="200" step="0.5" value="30">
+    <div class="result" id="stStats"></div>
+    <p class="formula">n = m/M · % yield = (actual/theoretical)×100 · atom economy = M(product)/ΣM(reactants)×100</p>
+    <p class="note" id="stNote"></p>
+    <div class="btnrow"><button type="button" data-log="stoich" data-k="log"></button></div>
+  </div><div>
+    <div class="shiftviz" id="stViz"></div>
+  </div></div>
+</section>
+
+<!-- CHALLENGE -->
+<section id="challenge">
+  <h2><span class="crystal pink"></span><span data-ar="١٨ · تحدي المجهولات" data-en="18 · Unknowns challenge"></span></h2>
+  <p class="lead" data-ar="مادة مجهولة في الأنبوبة! اختر اختباراتك بحكمة — كل اختبار يخصم من نقاط الجولة — ثم خمّن الهوية." data-en="An unknown in the tube! Choose tests wisely — each test costs points — then guess the identity."></p>
+  <details class="steps"><summary data-ar="كيف تلعب" data-en="How to play"></summary><ol>
+    <li data-ar="ابدأ جولة جديدة، ثم نفّذ اختبارات من القائمة." data-en="Start a new round, then run tests from the menu."></li>
+    <li data-ar="استبعد الاحتمالات مع كل مشاهدة." data-en="Eliminate possibilities with each observation."></li>
+    <li data-ar="اختر تخمينك وصحّح: 100 نقطة ناقص 10 لكل اختبار (الحد الأدنى 20)." data-en="Pick your guess and check: 100 points minus 10 per test (minimum 20)."></li></ol></details>
+  <div class="grid"><div>
+    <div class="result" id="chalScore"></div>
+    <label class="f" data-ar="اختبار" data-en="Test"></label>
+    <select id="chalTest"></select>
+    <div class="btnrow">
+      <button class="primary" id="chalRun" type="button" data-ar="نفّذ الاختبار" data-en="Run test"></button>
+      <button id="chalNew" type="button" data-ar="مجهول جديد" data-en="New unknown"></button>
+    </div>
+    <label class="f" data-ar="تخمينك" data-en="Your guess"></label>
+    <select id="chalGuess"></select>
+    <div class="btnrow"><button class="primary" id="chalCheck" type="button" data-ar="صحّح التخمين" data-en="Check guess"></button></div>
+    <p class="fb" id="chalFb"></p>
+  </div><div>
+    <div class="tube"><div class="mix" id="chalLiq"></div><div class="ppt" id="chalPpt"></div></div>
+    <h3 data-ar="سجل المشاهدات" data-en="Observation log"></h3>
+    <div id="chalLog" class="note"></div>
+  </div></div>
+</section>
+
+<!-- WORKSHEET -->
+<section id="worksheet">
+  <h2><span class="crystal"></span><span data-ar="١٩ · ورقة عمل المعلم (تصدير/طباعة)" data-en="19 · Teacher worksheet (export / print)"></span></h2>
+  <p class="lead" data-ar="ولّد ورقة عمل جاهزة للطالب مع أهداف وخطوات وأسئلة، ونزّلها ملفًا قابلًا للطباعة." data-en="Generate a ready student worksheet with objectives, steps and questions, and download it as a printable file."></p>
+  <div class="grid"><div>
+    <label class="f" data-ar="التجربة" data-en="Experiment"></label>
+    <select id="wsExp"></select>
+    <label class="f" data-ar="المستوى" data-en="Level"></label>
+    <select id="wsLevel">
+      <option value="core" data-ar="أساسي (تأسيس)" data-en="Core (foundation)"></option>
+      <option value="advanced" data-ar="متقدم (AP/IB/IGCSE)" data-en="Advanced (AP/IB/IGCSE)"></option>
+    </select>
+    <label class="f" data-ar="مفتاح الإجابة للمعلم" data-en="Teacher answer key"></label>
+    <select id="wsKey">
+      <option value="no" data-ar="بدون إجابات (نسخة طالب)" data-en="No answers (student copy)"></option>
+      <option value="yes" data-ar="مع الإجابات (نسخة معلم)" data-en="With answers (teacher copy)"></option>
+    </select>
+    <div class="btnrow">
+      <button class="primary" id="wsDownload" type="button" data-ar="تنزيل ورقة قابلة للطباعة (HTML)" data-en="Download printable worksheet (HTML)"></button>
+      <button id="wsCopy" type="button" data-ar="نسخ النص" data-en="Copy text"></button>
+      <span class="note" id="wsMsg"></span>
+    </div>
+    <p class="note" data-ar="افتح الملف المنزّل في المتصفح واطبعه أو احفظه PDF من قائمة الطباعة." data-en="Open the downloaded file in a browser and print or save as PDF from the print menu."></p>
+  </div><div>
+    <div id="wsPreview" class="worksheet-preview"></div>
+  </div></div>
+</section>
+
+
+<!-- SAFETY -->
+<section id="safety">
+  <h2><span class="crystal"></span><span data-k="t7">٧ · الأمان وبطاقات GHS</span></h2>
+  <p class="lead" data-k="t7d">اعرف الخطر قبل أن تلمس الكاشف: نظارة أمان، قفازات، وتهوية — ولا تذق أو تشم مباشرة أبدًا.</p>
+  <div class="ghs" id="ghsGrid"></div>
+  <div class="tablewrap"><table id="reagentTable"></table></div>
+</section>
+
+<!-- NOTEBOOK -->
+<section id="notebook">
+  <h2><span class="crystal pink"></span><span data-k="t8">٨ · دفتر المختبر والنتائج</span></h2>
+  <p class="lead" data-k="t8d">سجّل قراءاتك من أي تجربة بزر «سجّل في الدفتر»، ثم نزّلها CSV أو انسخها لتقريرك.</p>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th data-k="exp">التجربة</th><th data-k="reading">القراءة</th><th data-k="timeCol">الوقت</th></tr></thead>
+  <tbody id="nbBody"><tr><td colspan="4" class="note" data-k="nbEmpty">لا قراءات بعد — جرّب تجربة وسجّل أول قراءة.</td></tr></tbody></table></div>
+  <div class="btnrow">
+    <button class="primary" id="csvBtn" type="button" data-k="csv">تنزيل CSV</button>
+    <button id="copyBtn" type="button" data-k="copy">نسخ النتائج</button>
+    <button id="clearNb" type="button" data-k="clear">مسح الدفتر</button>
+    <span class="note" id="copyMsg"></span>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <h2><span class="crystal amber"></span><span data-k="t9">٩ · اختبار سريع</span></h2>
+  <div id="quizBox"></div>
+  <div class="btnrow"><button class="primary" id="quizBtn" type="button" data-k="check">صحّح الإجابات</button><span class="val" id="quizScore"></span></div>
+</section>
+
+<footer>ABDEENOLOGY · <span data-k="foot">كل الحسابات تتم في متصفحك بمعادلات كيميائية حقيقية عند الظروف الموضحة.</span></footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var lang="ar";
+function L(ar,en){return lang==="ar"?ar:en}
+function fmt(x,d){return Number(x).toFixed(d===undefined?2:d)}
+
+/* ---------- i18n ---------- */
+var STR={
+title:["مختبر ABDEENOLOGY الافتراضي للكيمياء","ABDEENOLOGY Virtual Chemistry Lab"],
+subtitle:["٢٢ قسمًا بحسابات حقيقية: معايرة، حركية، اتزان، بفر، Ksp، تحليل كهربائي، مطيافية، عضوية، تحدي مجهولات وأوراق عمل.","22 sections with real calculations: titration, kinetics, equilibrium, buffers, Ksp, electrolysis, spectroscopy, organic tests, unknowns challenge and worksheets."],
+present:["وضع العرض","Presentation mode"],
+t1:["١ · المعايرة الحمضية–القاعدية ومنحنى pH","1 · Acid–base titration & pH curve"],
+t1d:["أضف NaOH من السحاحة إلى الحمض في الدورق. يُحسب pH من معادلة توازن الشحنة الكاملة (لا تقريب)، عند 25 °C حيث Kw = 1.0×10⁻¹⁴.","Add NaOH from the burette to the acid in the flask. pH is solved from the full charge-balance equation (no approximation) at 25 °C, Kw = 1.0×10⁻¹⁴."],
+acid:["الحمض في الدورق (25.00 mL)","Acid in flask (25.00 mL)"],
+ca:["تركيز الحمض","Acid concentration"],cb:["تركيز NaOH في السحاحة","NaOH concentration in burette"],
+ind:["الكاشف","Indicator"],vadded:["حجم NaOH المضاف","Volume of NaOH added"],
+drop:["+ قطرة (0.05 mL)","+ drop (0.05 mL)"],goeq:["اذهب لنقطة التكافؤ","Go to equivalence point"],reset:["إعادة","Reset"],
+curve:["منحنى المعايرة pH مقابل الحجم","Titration curve: pH vs volume"],log:["سجّل في الدفتر","Log to notebook"],
+t2:["٢ · التركيز والتخفيف وتحضير المحاليل","2 · Concentration, dilution & solution prep"],
+t2d:["احسب الكتلة اللازمة لتحضير محلول، وخفّف محلولًا مركزًا بقانون التخفيف.","Calculate the mass needed to prepare a solution, and dilute a stock solution with the dilution law."],
+solute:["المادة المذابة","Solute"],targetM:["التركيز المطلوب","Target concentration"],vol:["الحجم","Volume"],
+dil:["التخفيف","Dilution"],c1:["تركيز المحلول المركز C₁","Stock concentration C₁"],v1:["الحجم المأخوذ V₁","Volume taken V₁"],v2:["الحجم النهائي V₂","Final volume V₂"],
+concNote:["الافتراضات: يُحضَّر المحلول في دورق حجمي حتى العلامة؛ أضف الحمض إلى الماء دائمًا وليس العكس.","Assumptions: make up to the mark in a volumetric flask; always add acid to water, never the reverse."],
+t3:["٣ · حركية التفاعل ومعادلة أرهينيوس","3 · Reaction kinetics & the Arrhenius equation"],
+t3d:["تفاعل A → نواتج. ثابت السرعة من أرهينيوس، والتركيز من قانون السرعة المتكامل — بلا ثوابت وهمية.","Reaction A → products. Rate constant from Arrhenius, concentration from the integrated rate law — no placeholder constants."],
+order:["رتبة التفاعل بالنسبة إلى A","Order with respect to A"],temp:["درجة الحرارة","Temperature"],
+ea:["طاقة التنشيط Ea","Activation energy Ea"],afac:["عامل التردد log₁₀A","Pre-exponential log₁₀A"],
+a0:["التركيز الابتدائي [A]₀","Initial concentration [A]₀"],time:["الزمن t","Time t"],
+t4:["٤ · قوانين الغازات (PV = nRT)","4 · Gas laws (PV = nRT)"],
+t4d:["حرّك المكبس: غيّر الضغط والحرارة وعدد المولات، ويُحسب الحجم من معادلة الغاز المثالي.","Move the piston: change pressure, temperature and moles; volume comes from the ideal-gas equation."],
+press:["الضغط P","Pressure P"],gtemp:["الحرارة T","Temperature T"],moles:["عدد المولات n","Amount n"],
+gasNote:["تحقق: 1 mol عند STP يشغل 22.41 L. الافتراض: غاز مثالي — تقريب جيد عند الضغوط المنخفضة.","Check: 1 mol at STP occupies 22.41 L. Assumption: ideal gas — a good approximation at low pressures."],
+t5:["٥ · الكهروكيمياء — خلية دانيال","5 · Electrochemistry — Daniell cell"],
+t5d:["Zn | Zn²⁺ ‖ Cu²⁺ | Cu. جهد الخلية القياسي 1.10 V، ويتغير مع التركيز بمعادلة نيرنست.","Zn | Zn²⁺ ‖ Cu²⁺ | Cu. Standard cell potential 1.10 V, shifting with concentration via the Nernst equation."],
+cellNote:["الإلكترونات تسري في السلك الخارجي من الخارصين (المصعد) إلى النحاس (المهبط)؛ الجسر الملحي يكمل الدائرة بالأيونات. ΔG° = −nFE°.","Electrons flow in the external wire from zinc (anode) to copper (cathode); the salt bridge completes the circuit with ions. ΔG° = −nFE°."],
+t6:["٦ · التحليل الوصفي: اللهب والترسيب","6 · Qualitative analysis: flame & precipitation"],
+flameT:["اختبار اللهب لأيونات الفلزات","Flame tests for metal ions"],cation:["الأيون","Ion"],
+flameHow:["الطريقة: نظّف سلك النيكروم بحمض HCl المركز، اغمسه في العينة وعرّضه لحافة لهب بنزن الأزرق. لون الصوديوم الأصفر القوي قد يحجب ألوانًا أخرى — زجاج الكوبالت الأزرق يحجبه عند اختبار البوتاسيوم.","Method: clean a nichrome wire with conc. HCl, dip in the sample, hold at the edge of a blue Bunsen flame. Sodium's strong yellow can mask other colours — cobalt-blue glass filters it when testing for potassium."],
+pptT:["تفاعلات الترسيب","Precipitation reactions"],solA:["المحلول أ","Solution A"],solB:["المحلول ب","Solution B"],
+t7:["٢٠ · الأمان وبطاقات GHS","20 · Safety & GHS pictograms"],
+t7d:["اعرف الخطر قبل أن تلمس الكاشف: نظارة أمان، قفازات، وتهوية — ولا تذق أو تشم مباشرة أبدًا.","Know the hazard before you touch a reagent: safety glasses, gloves, ventilation — never taste or sniff directly."],
+t8:["٢١ · دفتر المختبر والنتائج","21 · Lab notebook & results"],
+t8d:["سجّل قراءاتك من أي تجربة بزر «سجّل في الدفتر»، ثم نزّلها CSV أو انسخها لتقريرك.","Log readings from any experiment with “Log to notebook”, then download CSV or copy them into your report."],
+exp:["التجربة","Experiment"],reading:["القراءة","Reading"],timeCol:["الوقت","Time"],
+nbEmpty:["لا قراءات بعد — جرّب تجربة وسجّل أول قراءة.","No readings yet — run an experiment and log your first reading."],
+csv:["تنزيل CSV","Download CSV"],copy:["نسخ النتائج","Copy results"],clear:["مسح الدفتر","Clear notebook"],
+t9:["٢٢ · اختبار سريع","22 · Quick quiz"],check:["صحّح الإجابات","Check answers"],
+foot:["كل الحسابات تتم في متصفحك بمعادلات كيميائية حقيقية عند الظروف الموضحة.","All calculations run in your browser with real chemical equations at the stated conditions."]
+};
+var SECTIONS=[["titration","المعايرة","Titration"],["conc","التركيز","Concentration"],["kinetics","الحركية","Kinetics"],["gas","الغازات","Gases"],["electro","الكهروكيمياء","Electrochemistry"],["qual","اللهب والترسيب","Flame & precipitation"],["thermo","الحرارة ΔH","Calorimetry"],["equil","الاتزان","Equilibrium"],["buffer","البفر","Buffers"],["ksp","Ksp","Ksp"],["electrolysis","التحليل الكهربائي","Electrolysis"],["chroma","الكروماتوغرافيا","Chromatography"],["spectro","المطيافية","Spectroscopy"],["organic","العضوية","Organic tests"],["qual2","كاتيون/أنيون","Cation/anion"],["trends","الاتجاهات الدورية","Periodic trends"],["stoich","العامل المحدد","Limiting reagent"],["challenge","تحدي المجهولات","Unknowns challenge"],["worksheet","ورقة عمل","Worksheet"],["safety","الأمان GHS","Safety GHS"],["notebook","الدفتر","Notebook"],["quiz","الاختبار","Quiz"]];
+function buildNav(){
+  var chips=$("chips");chips.innerHTML="";
+  SECTIONS.forEach(function(s,i){var a=document.createElement("a");a.href="#"+s[0];
+    a.innerHTML='<span class="crystal'+(i%3===1?" pink":i%3===2?" amber":"")+'" style="width:11px;height:11px"></span>'+L(s[1],s[2]);chips.appendChild(a);});
+  var j=$("jump");j.innerHTML="";
+  var groups=[[L("أساسيات كمية","Quantitative basics"),SECTIONS.slice(0,6)],[L("اتزان وحرارة وكهرباء","Equilibrium, heat & electricity"),SECTIONS.slice(6,11)],[L("تحليل ومطيافية","Analysis & spectroscopy"),SECTIONS.slice(11,16)],[L("حسابات وتحدي وأوراق عمل","Stoichiometry, challenge & worksheets"),SECTIONS.slice(16,19)],[L("الأمان والنتائج والتقييم","Safety, results & assessment"),SECTIONS.slice(19)]];
+  var ph=document.createElement("option");ph.value="";ph.textContent=L("اختر تجربة…","Choose an experiment…");j.appendChild(ph);
+  groups.forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];
+    g[1].forEach(function(s){var o=document.createElement("option");o.value=s[0];o.textContent=L(s[1],s[2]);og.appendChild(o);});j.appendChild(og);});
+}
+$("jump").addEventListener("change",function(){if(this.value){document.getElementById(this.value).scrollIntoView({behavior:"smooth"});this.value="";}});
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-k]").forEach(function(el){var k=el.getAttribute("data-k");if(STR[k])el.textContent=L(STR[k][0],STR[k][1]);});
+  document.querySelectorAll("[data-ar]").forEach(function(el){el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  buildNav();renderAll();
+}
+$("langBtn").addEventListener("click",function(){lang=lang==="ar"?"en":"ar";applyLang();});
+$("presentBtn").addEventListener("click",function(){
+  document.body.classList.toggle("present");
+  if(document.body.classList.contains("present")&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}
+  else if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}
+  setTimeout(renderAll,60);
+});
+
+/* ---------- helpers ---------- */
+function stat(v,label){return '<div class="stat"><b dir="ltr">'+v+'</b><span>'+label+'</span></div>'}
+function setupCanvas(cv){
+  var dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect();
+  cv.width=Math.max(280,r.width)*dpr;cv.height=cv.clientHeight*dpr;
+  var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx,w:Math.max(280,r.width),h:cv.clientHeight};
+}
+function axes(g,x0,x1,y0,y1,xl,yl){
+  var ctx=g.ctx,padL=44,padB=30,padT=12,padR=12;
+  var W=g.w-padL-padR,H=g.h-padT-padB;
+  var ink=getComputedStyle(document.body).getPropertyValue("--mut");
+  ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=1;ctx.font="11px sans-serif";
+  ctx.strokeRect(padL,padT,W,H);
+  for(var i=0;i<=4;i++){
+    var xv=x0+(x1-x0)*i/4,yv=y0+(y1-y0)*i/4;
+    ctx.fillText(fmt(xv,x1<=10?1:0),padL+W*i/4-8,g.h-14);
+    ctx.fillText(fmt(yv,y1<=2?2:0),6,padT+H-H*i/4+4);
+  }
+  ctx.fillText(xl,padL+W/2-30,g.h-2);ctx.save();ctx.translate(12,padT+H/2+16);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();
+  return {px:function(x){return padL+W*(x-x0)/(x1-x0)},py:function(y){return padT+H-H*(y-y0)/(y1-y0)}};
+}
+
+/* ---------- titration ---------- */
+var KW=1e-14,KA=1.8e-5,VA=25;
+function pHAt(type,Ca,Cb,Vb){
+  var Vt=VA+Vb,Na=Cb*Vb/Vt,Ct=Ca*VA/Vt;
+  function f(logH){var H=Math.pow(10,logH),OH=KW/H;
+    var anion=type==="strong"?Ct:Ct*KA/(KA+H);
+    return Na+H-OH-anion;}
+  var lo=-14,hi=0;
+  for(var i=0;i<90;i++){var mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid;}
+  return -(lo+hi)/2;
+}
+var IND={ph:{lo:8.2,hi:10,acid:"#eef6f8",base:"#f06bb0",name:"phenolphthalein"},
+mo:{lo:3.1,hi:4.4,acid:"#e04a3a",base:"#f2c531",name:"methyl orange"},
+btb:{lo:6.0,hi:7.6,acid:"#f2c531",base:"#2f6fd0",name:"bromothymol blue"}};
+function mixColor(c1,c2,t){
+  function p(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
+  var a=p(c1),b=p(c2);
+  return "rgb("+a.map(function(v,i){return Math.round(v+(b[i]-v)*t)}).join(",")+")";
+}
+var titState={};
+function renderTitration(){
+  var type=$("acidType").value,Ca=parseFloat($("ca").value),Cb=parseFloat($("cb").value),Vb=parseFloat($("vb").value);
+  $("caV").textContent=fmt(Ca);$("cbV").textContent=fmt(Cb);$("vbV").textContent=fmt(Vb,1);
+  var ph=pHAt(type,Ca,Cb,Vb),Veq=Ca*VA/Cb,phEq=pHAt(type,Ca,Cb,Veq);
+  var ind=IND[$("ind").value];
+  var t=Math.min(1,Math.max(0,(ph-ind.lo)/(ind.hi-ind.lo)));
+  $("flaskLiq").setAttribute("fill",mixColor(ind.acid,ind.base,t));
+  $("burFill").style.height=Math.max(0,(50-Vb)/50*100)+"%";
+  $("flaskLabel").textContent=(type==="strong"?"HCl":"CH₃COOH")+" "+fmt(Ca)+" M · 25.00 mL + NaOH "+fmt(Vb,1)+" mL";
+  $("phMark").style.left="calc("+(ph/14*100)+"% - 2px)";
+  var half=type==="weak"?pHAt(type,Ca,Cb,Veq/2):null;
+  $("titStats").innerHTML=
+    stat(fmt(ph),"pH")+
+    stat(fmt(Veq)+" mL",L("حجم التكافؤ Veq","Equivalence volume Veq"))+
+    stat(fmt(phEq),L("pH عند التكافؤ","pH at equivalence"))+
+    (half!==null?stat(fmt(half),L("pH عند نصف التكافؤ = pKa","pH at half-eq. = pKa")):"")+
+    stat(Math.pow(10,-ph).toExponential(2)+" M","[H⁺] mol/L");
+  var phBefore=pHAt(type,Ca,Cb,Math.max(0,Veq-0.5)),phAfter=pHAt(type,Ca,Cb,Veq+0.5);
+  var suitable=ind.hi>=phBefore&&ind.lo<=phAfter;
+  $("titNote").textContent=suitable?
+    L("الكاشف مناسب: مدى "+ind.name+" ("+ind.lo+"–"+ind.hi+") يقع داخل القفزة الحادة في pH حول التكافؤ ("+fmt(phBefore,1)+" ← "+fmt(phAfter,1)+" خلال ±0.5 mL)، حتى لو كان pH التكافؤ نفسه "+fmt(phEq)+".",
+      "Indicator suitable: equivalence pH ("+fmt(phEq)+") lies in/near the "+ind.name+" range ("+ind.lo+"–"+ind.hi+")."):
+    L("تنبيه: مدى "+ind.name+" ("+ind.lo+"–"+ind.hi+") لا يتقاطع مع القفزة الحادة حول التكافؤ ("+fmt(phBefore,1)+" ← "+fmt(phAfter,1)+") — اختر كاشفًا آخر لنقطة نهاية دقيقة.",
+      "Warning: the "+ind.name+" range ("+ind.lo+"–"+ind.hi+") does not intersect the steep jump around equivalence ("+fmt(phBefore,1)+" \u2192 "+fmt(phAfter,1)+") — choose another indicator.");
+  titState={type:type,Ca:Ca,Cb:Cb,Vb:Vb,ph:ph,Veq:Veq};
+  var g=setupCanvas($("titGraph")),ax=axes(g,0,50,0,14,"V NaOH (mL)","pH");
+  var ctx=g.ctx;ctx.strokeStyle="#0aa6b8";ctx.lineWidth=2.5;ctx.beginPath();
+  for(var v=0;v<=50;v+=0.25){var x=ax.px(v),y=ax.py(pHAt(type,Ca,Cb,v));v===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+  ctx.strokeStyle="#e8930c";ctx.setLineDash([5,4]);ctx.beginPath();
+  ctx.moveTo(ax.px(Math.min(Veq,50)),ax.py(0));ctx.lineTo(ax.px(Math.min(Veq,50)),ax.py(14));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#e05299";ctx.beginPath();ctx.arc(ax.px(Vb),ax.py(ph),6,0,7);ctx.fill();
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--ink");ctx.font="bold 12px sans-serif";
+  ctx.fillText("Veq="+fmt(Veq,1)+" mL",Math.min(ax.px(Veq)+6,g.w-90),24);
+}
+["acidType","ca","cb","ind","vb"].forEach(function(id){$(id).addEventListener("input",renderTitration);});
+function addVol(d){var s=$("vb");s.value=Math.min(50,parseFloat(s.value)+d);
+  $("dropEl").classList.add("on");setTimeout(function(){$("dropEl").classList.remove("on")},450);renderTitration();}
+$("dropBtn").addEventListener("click",function(){addVol(0.05)});
+$("mlBtn").addEventListener("click",function(){addVol(1)});
+$("eqBtn").addEventListener("click",function(){$("vb").value=Math.min(50,titState.Veq);renderTitration();});
+$("resetTit").addEventListener("click",function(){$("vb").value=0;renderTitration();});
+(function(){var s=$("phScale"),cols=["#d32f2f","#e64a19","#f57c00","#fbc02d","#cddc39","#7cb342","#43a047","#00897b","#00acc1","#1e88e5","#3949ab","#5e35b1","#8e24aa","#ad1457"];
+cols.forEach(function(c){var d=document.createElement("div");d.style.background=c;s.insertBefore(d,$("phMark"));});})();
+
+/* ---------- concentration ---------- */
+var concState={};
+function renderConc(){
+  var parts=$("solute").value.split("|"),M=parseFloat(parts[0]),col=parts[1];
+  var C=parseFloat($("mConc").value),Vml=parseFloat($("vol").value);
+  $("mV").textContent=fmt(C);$("volV").textContent=Vml;
+  var n=C*Vml/1000,mass=n*M;
+  $("concStats").innerHTML=stat(fmt(n,4)+" mol",L("عدد المولات n","Amount n"))+
+    stat(fmt(mass)+" g",L("الكتلة المطلوبة m","Mass required m"))+
+    stat(fmt(C*M,1)+" g/L",L("التركيز بالجرام/لتر","Concentration g/L"));
+  $("concLiq").style.height=(30+Vml/1000*62)+"%";
+  $("concLiq").style.background=col;
+  $("concLiq").style.opacity=0.35+Math.min(0.65,C/2*0.65);
+  $("concCaption").textContent=L("ذوّب "+fmt(mass)+" g ثم أكمل بالماء المقطر حتى علامة "+Vml+" mL.",
+    "Dissolve "+fmt(mass)+" g, then make up to the "+Vml+" mL mark with distilled water.");
+  var C1=parseFloat($("c1").value),V1=parseFloat($("v1").value),V2=parseFloat($("v2").value);
+  $("c1V").textContent=fmt(C1,1);$("v1V").textContent=V1;$("v2V").textContent=V2;
+  var C2=C1*V1/V2;
+  $("dilStats").innerHTML=stat(fmt(C2,3)+" mol/L",L("التركيز بعد التخفيف C₂","Diluted concentration C₂"))+
+    stat("×"+fmt(V2/V1,1),L("عامل التخفيف","Dilution factor"))+
+    stat(fmt(V2-V1,0)+" mL",L("ماء يُضاف تقريبًا","Water to add (approx.)"));
+  concState={C:C,Vml:Vml,mass:mass,C2:C2};
+}
+["solute","mConc","vol","c1","v1","v2"].forEach(function(id){$(id).addEventListener("input",renderConc);});
+
+/* ---------- kinetics ---------- */
+var R=8.314,kinState={};
+function kinK(){var A=Math.pow(10,parseFloat($("afac").value)),Ea=parseFloat($("ea").value)*1000,T=parseFloat($("temp").value);
+  return A*Math.exp(-Ea/(R*T));}
+function concAt(k,n,A0,t){
+  if(n===1)return A0*Math.exp(-k*t);
+  if(n===2)return A0/(1+A0*k*t);
+  return Math.max(0,A0-k*t);
+}
+function renderKinetics(){
+  var n=parseInt($("order").value),T=parseFloat($("temp").value),Ea=parseFloat($("ea").value),
+      A0=parseFloat($("a0").value),t=parseFloat($("ktime").value),k=kinK();
+  $("tempV").textContent=T+" ("+fmt(T-273.15,0)+" °C)";$("eaV").textContent=Ea;
+  $("aV").textContent=$("afac").value;$("a0V").textContent=fmt(A0,1);$("timeV").textContent=t;
+  var At=concAt(k,n,A0,t),rate=k*Math.pow(At,n);
+  var half=n===1?Math.LN2/k:n===2?1/(k*A0):A0/(2*k);
+  var unit=n===1?"s⁻¹":n===2?"L·mol⁻¹·s⁻¹":"mol·L⁻¹·s⁻¹";
+  $("kinStats").innerHTML=
+    stat(k.toExponential(2)+" "+unit,L("ثابت السرعة k","Rate constant k"))+
+    stat(fmt(At,3)+" M",L("[A] عند t"," [A] at t"))+
+    stat(rate.toExponential(2)+" M/s",L("السرعة اللحظية","Instantaneous rate"))+
+    stat(half>3600?fmt(half/3600,2)+" h":fmt(half,1)+" s",L("عمر النصف t½","Half-life t½"));
+  var k2=Math.pow(10,parseFloat($("afac").value))*Math.exp(-Ea*1000/(R*(T+10)));
+  $("kinNote").textContent=L("رفع الحرارة 10 K (إلى "+(T+10)+" K) يجعل k = "+k2.toExponential(2)+" أي يزيد بمعامل ×"+fmt(k2/k,2)+" كما تتنبأ معادلة أرهينيوس عند Ea الحالية.",
+    "Raising T by 10 K (to "+(T+10)+" K) gives k = "+k2.toExponential(2)+", i.e. ×"+fmt(k2/k,2)+", exactly as the Arrhenius equation predicts at the current Ea.");
+  kinState={k:k,At:At,t:t,T:T,n:n};
+  var g=setupCanvas($("kinGraph")),ax=axes(g,0,600,0,Math.max(0.2,A0*1.05),"t (s)","[A] mol/L");
+  var ctx=g.ctx;ctx.strokeStyle="#e8930c";ctx.lineWidth=2.5;ctx.beginPath();
+  for(var tt=0;tt<=600;tt+=6){var x=ax.px(tt),y=ax.py(concAt(k,n,A0,tt));tt===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.fillStyle="#e05299";ctx.beginPath();ctx.arc(ax.px(t),ax.py(At),6,0,7);ctx.fill();
+}
+["order","temp","ea","afac","a0","ktime"].forEach(function(id){$(id).addEventListener("input",renderKinetics);});
+
+/* ---------- gas ---------- */
+var gasState={};
+function renderGas(){
+  var P=parseFloat($("press").value),T=parseFloat($("gtemp").value),n=parseFloat($("moles").value);
+  $("pV").textContent=fmt(P);$("gtV").textContent=fmt(T,2)+" ("+fmt(T-273.15,1)+" °C)";$("nV").textContent=fmt(n,1);
+  var V=n*0.082057*T/P;
+  $("gasStats").innerHTML=stat(fmt(V)+" L",L("الحجم V","Volume V"))+
+    stat(fmt(P*101.325,1)+" kPa",L("الضغط بالكيلوباسكال","Pressure in kPa"))+
+    stat(fmt(V/n)+" L/mol",L("الحجم المولي","Molar volume"));
+  var frac=Math.min(1,V/60);
+  $("gasFill").style.height=(12+frac*80)+"%";
+  $("pistonHead").style.bottom="calc("+(12+frac*80)+"% - 2px)";
+  $("pistonLabel").textContent="P = "+fmt(P)+" atm · T = "+fmt(T,2)+" K · n = "+fmt(n,1)+" mol → V = "+fmt(V)+" L";
+  gasState={P:P,T:T,n:n,V:V};
+}
+["press","gtemp","moles"].forEach(function(id){$(id).addEventListener("input",renderGas);});
+$("stpBtn").addEventListener("click",function(){$("press").value=1;$("gtemp").value=273;$("moles").value=1;renderGas();});
+$("rtpBtn").addEventListener("click",function(){$("press").value=1;$("gtemp").value=298;$("moles").value=1;renderGas();});
+
+/* ---------- electrochemistry ---------- */
+var cellState={};
+function renderCell(){
+  var zn=Math.pow(10,parseFloat($("zn").value)),cu=Math.pow(10,parseFloat($("cu").value)),T=parseFloat($("etemp").value);
+  $("znV").textContent=zn>=0.1?fmt(zn):zn.toExponential(0);
+  $("cuV").textContent=cu>=0.1?fmt(cu):cu.toExponential(0);
+  $("etV").textContent=T;
+  var E=1.10-(R*T/(2*96485))*Math.log(zn/cu);
+  var dG=-2*96485*1.10/1000;
+  $("voltmeter").textContent=fmt(E)+" V";
+  $("cuSol").style.opacity=0.25+Math.min(0.75,cu*0.75);
+  $("cellStats").innerHTML=stat(fmt(E,3)+" V",L("جهد الخلية E","Cell potential E"))+
+    stat(fmt(dG,1)+" kJ/mol","ΔG° = −nFE°")+
+    stat(fmt(zn/cu,3),L("نسبة [Zn²⁺]/[Cu²⁺]","Ratio [Zn²⁺]/[Cu²⁺]"));
+  cellState={E:E,zn:zn,cu:cu,T:T};
+}
+["zn","cu","etemp"].forEach(function(id){$(id).addEventListener("input",renderCell);});
+
+/* ---------- flame & precipitation ---------- */
+var FLAMES={Li:["#d81b60","قرمزي (crimson)","crimson","670 nm"],Na:["#ffb300","أصفر ذهبي قوي","intense golden yellow","589 nm"],
+K:["#9d6bff","ليلكي (بنفسجي فاتح)","lilac","766 nm"],Ca:["#e64a19","أحمر قرميدي","brick-red","622 nm"],
+Sr:["#c62828","أحمر قرمزي عميق","deep crimson red","606 nm"],Ba:["#7cb342","أخضر تفاحي","apple-green","553 nm"],
+Cu:["#26a69a","أخضر مزرقّ","blue-green","510 nm"]};
+function renderFlame(){
+  var ion=$("flameIon").value,f=FLAMES[ion];
+  var el=$("flameEl");
+  el.style.background="radial-gradient(ellipse at 50% 78%, #fff8e1 0%, "+f[0]+" 45%, transparent 78%)";
+  el.style.boxShadow="0 0 55px 12px "+f[0];
+  $("flameNote").textContent=ion+" : "+L(f[1],f[2])+" · λ ≈ "+f[3];
+}
+$("flameIon").addEventListener("input",renderFlame);
+/* solubility rules: cation+anion -> [ppt formula, colour ar, colour en, hex] */
+var PPT={
+"Ag|Cl":["AgCl","راسب أبيض","white precipitate","#f5f5f0"],
+"Ag|CO3":["Ag₂CO₃","راسب أصفر باهت","pale-yellow precipitate","#e8d98a"],
+"Ag|OH":["Ag₂O","راسب بني","brown precipitate","#7a4a2b"],
+"Ba|SO4":["BaSO₄","راسب أبيض","white precipitate","#f5f5f0"],
+"Ba|CO3":["BaCO₃","راسب أبيض","white precipitate","#f5f5f0"],
+"Pb|I":["PbI₂","راسب أصفر ذهبي","golden-yellow precipitate","#f2c531"],
+"Pb|Cl":["PbCl₂","راسب أبيض (يذوب بالتسخين)","white precipitate (dissolves on heating)","#f5f5f0"],
+"Pb|SO4":["PbSO₄","راسب أبيض","white precipitate","#f5f5f0"],
+"Pb|CO3":["PbCO₃","راسب أبيض","white precipitate","#f5f5f0"],
+"Pb|OH":["Pb(OH)₂","راسب أبيض","white precipitate","#f5f5f0"],
+"Cu|OH":["Cu(OH)₂","راسب أزرق فاتح","pale-blue precipitate","#7db8e8"],
+"Cu|CO3":["CuCO₃","راسب أخضر مزرقّ","blue-green precipitate","#4fae9b"],
+"Fe|OH":["Fe(OH)₃","راسب بني محمرّ (صدئي)","red-brown (rust) precipitate","#a8542a"],
+"Fe|CO3":["Fe₂(CO₃)₃","راسب بني","brown precipitate","#8a5a33"],
+"Ca|CO3":["CaCO₃","راسب أبيض","white precipitate","#f5f5f0"],
+"Ca|SO4":["CaSO₄","راسب أبيض خفيف (شحيح الذوبان)","slight white precipitate (sparingly soluble)","#f5f5f0"],
+"Ca|OH":["Ca(OH)₂","راسب أبيض خفيف","slight white precipitate","#f5f5f0"],
+"Zn|OH":["Zn(OH)₂","راسب أبيض (يذوب في زيادة NaOH)","white precipitate (dissolves in excess NaOH)","#f5f5f0"],
+"Zn|CO3":["ZnCO₃","راسب أبيض","white precipitate","#f5f5f0"]};
+var CATIONS={"AgNO₃":"Ag","BaCl₂":"Ba","Pb(NO₃)₂":"Pb","CuSO₄":"Cu","FeCl₃":"Fe","CaCl₂":"Ca","NaCl":"Na","ZnSO₄":"Zn"};
+var ANIONS={"NaCl":"Cl","Na₂SO₄":"SO4","KI":"I","NaOH":"OH","Na₂CO₃":"CO3","KNO₃":"NO3","NH₄Cl":"Cl"};
+var IONLBL={Ag:"Ag⁺",Ba:"Ba²⁺",Pb:"Pb²⁺",Cu:"Cu²⁺",Fe:"Fe³⁺",Ca:"Ca²⁺",Na:"Na⁺",Zn:"Zn²⁺",
+Cl:"Cl⁻",SO4:"SO₄²⁻",I:"I⁻",OH:"OH⁻",CO3:"CO₃²⁻",NO3:"NO₃⁻"};
+var qualState={};
+function renderPpt(){
+  var a=$("solA").value,b=$("solB").value,cat=CATIONS[a],an=ANIONS[b];
+  var hit=PPT[cat+"|"+an];
+  $("mixLiq").style.background=a==="CuSO₄"?"#bcd9f2":a==="FeCl₃"?"#f2ddba":"#e6f0f4";
+  if(hit){
+    $("pptLayer").style.height="20%";$("pptLayer").style.background=hit[3];
+    $("pptStats").innerHTML=stat(hit[0],L("الراسب","Precipitate"))+stat(L(hit[1],hit[2]),L("المشاهدة","Observation"));
+    $("pptNote").textContent=L("المعادلة الأيونية الصافية: ","Net ionic equation: ")+IONLBL[cat]+"(aq) + "+IONLBL[an]+"(aq) → "+hit[0]+"(s)"+
+      L(" (مع موازنة الشحنات). الأيونات المتفرجة تبقى في المحلول."," (charges balanced). Spectator ions stay in solution.");
+    qualState={a:a,b:b,ppt:hit[0]};
+  }else{
+    $("pptLayer").style.height="0";
+    $("pptStats").innerHTML=stat(L("لا راسب","No precipitate"),L("المشاهدة","Observation"));
+    $("pptNote").textContent=L("كل النواتج الممكنة ذوّابة (أملاح الصوديوم والبوتاسيوم والأمونيوم والنترات ذوّابة دائمًا) — يبقى المحلول صافيًا.",
+      "All possible products are soluble (sodium, potassium, ammonium and nitrate salts are always soluble) — the solution stays clear.");
+    qualState={a:a,b:b,ppt:"none"};
+  }
+}
+["solA","solB"].forEach(function(id){$(id).addEventListener("input",renderPpt);});
+
+/* ---------- calorimetry ---------- */
+var calState={};
+function renderCal(){
+  var dHref=parseFloat($("calRxn").value),m=parseFloat($("calM").value),dT=parseFloat($("calDT").value),n=parseFloat($("calN").value);
+  $("calMV").textContent=m;$("calDTV").textContent=fmt(dT,1);$("calNV").textContent=fmt(n);
+  var q=m*4.18*dT,dH=-q/n/1000,predDT=-dHref*1000*n/(m*4.18);
+  var err=dHref!==0?Math.abs((dH-dHref)/dHref*100):0;
+  $("calStats").innerHTML=stat(fmt(q/1000,2)+" kJ","q = mcΔT")+
+    stat(fmt(dH,1)+" kJ/mol",L("ΔH التجريبي","Experimental ΔH"))+
+    stat(fmt(dHref,1)+" kJ/mol",L("ΔH المرجعي","Reference ΔH"))+
+    stat(fmt(predDT,1)+" °C",L("ΔT المتوقع نظريًا","Predicted ΔT"));
+  $("calNote").textContent=(dT>0?L("الحرارة ارتفعت ⇒ طارد للحرارة، ΔH سالب. ","Temperature rose ⇒ exothermic, ΔH negative. "):
+    dT<0?L("الحرارة انخفضت ⇒ ماص للحرارة، ΔH موجب. ","Temperature fell ⇒ endothermic, ΔH positive. "):"")+
+    L("الانحراف عن المرجعي ","Deviation from reference ")+fmt(err,1)+"%"+L(" — فسّره بفقد الحرارة وافتراض c=4.18 وكثافة 1 g/mL."," — explain via heat loss and assuming c=4.18, density 1 g/mL.");
+  $("calLiq").style.background=dT>3?"#f2a531":dT<-1?"#7db8e8":"#cfe8f2";
+  $("calCaption").textContent="ΔT = "+fmt(dT,1)+" °C · n = "+fmt(n)+" mol";
+  calState={dH:dH,q:q,dT:dT,n:n};
+}
+["calRxn","calM","calDT","calN"].forEach(function(id){$(id).addEventListener("input",renderCal);});
+
+/* ---------- equilibrium ---------- */
+var EQ={haber:{dH:-92,K298:5.8e5,dGas:-2,eq:"N₂ + 3H₂ ⇌ 2NH₃"},
+n2o4:{dH:57,K298:0.148,dGas:1,eq:"N₂O₄ ⇌ 2NO₂"},
+caco3:{dH:178,K298:1.0e-23,dGas:1,eq:"CaCO₃(s) ⇌ CaO(s) + CO₂"}};
+var eqState={};
+function renderEquil(){
+  var r=EQ[$("eqRxn").value],T=parseFloat($("eqT").value),P=parseFloat($("eqP").value),add=$("eqAdd").value;
+  $("eqTV").textContent=T;$("eqPV").textContent=fmt(P,1);
+  var K=r.K298*Math.exp(-r.dH*1000/R*(1/T-1/298));
+  var shiftT=T>298?(r.dH<0?L("يسار (نحو المتفاعلات)","left (to reactants)"):L("يمين (نحو النواتج)","right (to products)")):
+    T<298?(r.dH<0?L("يمين (نحو النواتج)","right (to products)"):L("يسار (نحو المتفاعلات)","left (to reactants)")):L("لا إزاحة حرارية","no thermal shift");
+  var shiftP=P>1?(r.dGas<0?L("يمين (مولات غاز أقل)","right (fewer gas moles)"):L("يسار (مولات غاز أقل)","left (fewer gas moles)")):
+    L("عند 1 atm مرجعي","reference 1 atm");
+  var shiftAdd=add==="reactant"?L("يمين","right"):add==="product"?L("يسار","left"):
+    add==="removeProduct"?L("يمين","right"):add==="catalyst"?L("لا إزاحة — سرعة فقط","no shift — rate only"):L("—","—");
+  $("eqStats").innerHTML=stat(K.toExponential(2),L("K عند T (تقريبي، فان هوف)","K at T (approx., van't Hoff)"))+
+    stat(fmt(r.dH,0)+" kJ/mol","ΔH")+
+    stat((r.dGas>0?"+":"")+r.dGas,L("Δ مولات الغاز","Δ gas moles"));
+  $("eqNote").textContent=L("أثر الحرارة: ","Temperature effect: ")+shiftT+" · "+L("أثر الضغط: ","Pressure effect: ")+shiftP+
+    " · "+L("أثر الإضافة: ","Addition effect: ")+shiftAdd+". "+
+    L("K يتغير مع الحرارة فقط؛ الضغط والتركيز يغيّران Q والموضع لا K.","K changes with temperature only; pressure/concentration change Q and position, not K.");
+  $("eqViz").innerHTML='<div class="shiftrow"><span>'+r.eq+'</span></div><div class="shiftrow big">'+
+    L("الحرارة ← ","Heat → ")+shiftT+'</div><div class="shiftrow big">'+L("الضغط ← ","Pressure → ")+shiftP+'</div>';
+  eqState={K:K,T:T,P:P,eq:r.eq};
+}
+["eqRxn","eqT","eqP","eqAdd"].forEach(function(id){$(id).addEventListener("input",renderEquil);});
+
+/* ---------- buffers ---------- */
+var bufState={};
+function renderBuffer(){
+  var pKa=parseFloat($("bufSys").value),ratio=Math.pow(10,parseFloat($("bufRatio").value)),
+      C=parseFloat($("bufC").value),add=parseFloat($("bufAdd").value); /* mmol in 100 mL */
+  $("bufRV").textContent=fmt(ratio,2);$("bufCV").textContent=fmt(C);$("bufAddV").textContent=fmt(add,1);
+  var total=C*100; /* mmol in 100mL: C mol/L*0.1L*1000 */
+  var ha=total/(1+ratio),a=total-ha;
+  var ha2=ha,a2=a,excess=0;
+  if(add>0){var x=Math.min(add,ha);ha2=ha-x;a2=a+x;excess=add-x;}
+  else if(add<0){var y=Math.min(-add,a);a2=a-y;ha2=ha+y;excess=add+y;}
+  var ph;
+  if(excess>0)ph=14+Math.log10(excess/100); /* mmol/100mL = excess/100 mol/L OH */
+  else if(excess<0)ph=-Math.log10(-excess/100);
+  else ph=pKa+Math.log10(a2/ha2);
+  var ph0=pKa+Math.log10(ratio);
+  var waterPh=add===0?7:add>0?14+Math.log10(add/100):-Math.log10(-add/100);
+  var H=Math.pow(10,-ph0),Ka=Math.pow(10,-pKa);
+  var beta=2.303*C*Ka*H/Math.pow(Ka+H,2);
+  $("bufStats").innerHTML=stat(fmt(ph0),"pH "+L("ابتدائي","initial"))+
+    stat(fmt(ph),"pH "+L("بعد الإضافة","after addition"))+
+    stat(fmt(Math.abs(ph-ph0),2),"|ΔpH| "+L("البفر","buffer"))+
+    stat(fmt(Math.abs(waterPh-7),2),"|ΔpH| "+L("في الماء","in water"))+
+    stat(fmt(beta,3)+" mol/L/pH",L("سعة البفر β","Buffer capacity β"));
+  $("bufNote").textContent=excess!==0?
+    L("تجاوزت سعة البفر! نفد أحد المكونين فقفز pH — البفر يعمل في مدى pKa±1 وبكميات محدودة.","Buffer capacity exceeded! One component ran out and pH jumped — buffers work within pKa±1 and finite amounts."):
+    L("أفضل بفر عندما [A⁻]=[HA] أي pH=pKa، والمدى الفعال pKa±1.","Best buffering when [A⁻]=[HA], i.e. pH=pKa; effective range pKa±1.");
+  $("bufLiq").style.background="hsl("+Math.max(0,260-ph*18)+",70%,72%)";
+  $("bufCaption").textContent="pKa "+fmt(pKa)+" · [A⁻]/[HA] "+fmt(ratio,2)+" → pH "+fmt(ph);
+  bufState={ph:ph,pKa:pKa,ratio:ratio};
+}
+["bufSys","bufRatio","bufC","bufAdd"].forEach(function(id){$(id).addEventListener("input",renderBuffer);});
+
+/* ---------- Ksp ---------- */
+var kspState={};
+function renderKsp(){
+  var p=$("kspSalt").value.split("|"),name=p[0],Ksp=parseFloat(p[1]),x=parseInt(p[2]),y=parseInt(p[3]),M=parseFloat(p[4]);
+  var common=Math.pow(10,parseFloat($("kspCommon").value));
+  var cat=Math.pow(10,parseFloat($("kspCat").value)),an=Math.pow(10,parseFloat($("kspAn").value));
+  $("kspComV").textContent=common.toExponential(1);$("kspCatV").textContent=cat.toExponential(1);$("kspAnV").textContent=an.toExponential(1);
+  var sPure=Math.pow(Ksp/(Math.pow(x,x)*Math.pow(y,y)),1/(x+y));
+  var sCommon=y===1?Ksp/common:Math.sqrt(Ksp/common); /* approx: Ksp=(s)(common)^y with x=1: s=Ksp/common^y */
+  sCommon=Ksp/Math.pow(common,y);
+  var Q=Math.pow(cat,x)*Math.pow(an,y),ppt=Q>Ksp;
+  $("kspStats").innerHTML=stat(sPure.toExponential(2)+" mol/L",L("الذوبانية في ماء نقي s","Solubility in pure water s"))+
+    stat(fmt(sPure*M,4)+" g/L",L("الذوبانية بالجرام","Solubility g/L"))+
+    stat(sCommon.toExponential(2)+" mol/L",L("s مع أيون مشترك (تقريب)","s with common ion (approx.)"))+
+    stat(Q.toExponential(2),"Q")+
+    stat(ppt?L("يترسب ✓","Precipitates ✓"):L("لا ترسيب","No precipitate"),"Q vs Ksp");
+  $("kspNote").textContent=L("الأيون المشترك يزيح الاتزان يسارًا فيقلل الذوبانية (لوشاتيليه). التقريب يفترض [الأنيون]≈تركيز الأيون المشترك.",
+    "Common ion shifts equilibrium left, lowering solubility (Le Chatelier). Approximation assumes [anion]≈common-ion concentration.");
+  $("kspPpt").style.height=ppt?"22%":"0";$("kspPpt").style.background="#f5f5f0";
+  $("kspCaption").textContent=name+" · Ksp "+Ksp.toExponential(1)+" · Q "+Q.toExponential(1);
+  kspState={name:name,s:sPure,Q:Q,ppt:ppt};
+}
+["kspSalt","kspCommon","kspCat","kspAn"].forEach(function(id){$(id).addEventListener("input",renderKsp);});
+
+/* ---------- electrolysis ---------- */
+var ELY={cu:{cat:["Cu²⁺ + 2e⁻ → Cu","نحاس وردي يترسب","pink copper deposits"],an:["2H₂O → O₂ + 4H⁺ + 4e⁻","فقاعات أكسجين","oxygen bubbles"],M:63.55,n:2,gas:["O₂",4],col:"#2f7fd0",rod:"#c47b4a"},
+water:{cat:["2H⁺ + 2e⁻ → H₂","فقاعات هيدروجين (ضعف حجم O₂)","hydrogen bubbles (2× O₂ volume)"],an:["2H₂O → O₂ + 4H⁺ + 4e⁻","فقاعات أكسجين","oxygen bubbles"],M:2.016,n:2,gas:["H₂",2],col:"#e6f0f4",rod:"#9aa7ad"},
+nacl:{cat:["2H₂O + 2e⁻ → H₂ + 2OH⁻","هيدروجين + قلوي حول المهبط","hydrogen + alkali at cathode"],an:["2Cl⁻ → Cl₂ + 2e⁻","غاز كلور أخضر باهت (مبيّض)","pale-green chlorine (bleaches)"],M:2.016,n:2,gas:["Cl₂",2],col:"#eef6e8",rod:"#9aa7ad"},
+ag:{cat:["Ag⁺ + e⁻ → Ag","فضة رمادية لامعة تترسب","shiny grey silver deposits"],an:["2H₂O → O₂ + 4H⁺ + 4e⁻","فقاعات أكسجين","oxygen bubbles"],M:107.87,n:1,gas:["O₂",4],col:"#eef0f4",rod:"#c0c6cc"},
+zn:{cat:["Zn²⁺ + 2e⁻ → Zn","خارصين رمادي يترسب","grey zinc deposits"],an:["2H₂O → O₂ + 4H⁺ + 4e⁻","فقاعات أكسجين","oxygen bubbles"],M:65.38,n:2,gas:["O₂",4],col:"#e8f1f4",rod:"#9aa7ad"}};
+var elyState={};
+function renderElysis(){
+  var e=ELY[$("elyte").value],I=parseFloat($("elyI").value),tmin=parseFloat($("elyT").value);
+  $("elyIV").textContent=fmt(I,1);$("elyTV").textContent=tmin;
+  var Q=I*tmin*60,ne=Q/96485,mass=ne/e.n*e.M,gasV=ne/e.gas[1]*22.41;
+  $("elyStats").innerHTML=stat(fmt(Q,0)+" C",L("الشحنة Q","Charge Q"))+
+    stat(ne.toExponential(2)+" mol","n(e⁻)")+
+    stat(fmt(mass,3)+" g",L("كتلة ناتج المهبط","Cathode product mass"))+
+    stat(fmt(gasV,3)+" L "+e.gas[0],L("حجم غاز عند STP","Gas volume at STP"));
+  $("elyNote").textContent=L("المهبط: ","Cathode: ")+e.cat[0]+" — "+L(e.cat[1],e.cat[2])+". "+
+    L("المصعد: ","Anode: ")+e.an[0]+" — "+L(e.an[1],e.an[2])+".";
+  $("elyMeter").textContent=fmt(I,1)+" A";
+  $("elySol").style.background=e.col;$("elySol2").style.background=e.col;
+  $("elyCathRod").style.background=e.rod;
+  $("elyCathLbl").textContent=L("مهبط (−)","cathode (−)");$("elyAnLbl").textContent=L("مصعد (+)","anode (+)");
+  elyState={Q:Q,mass:mass,I:I,t:tmin};
+}
+["elyte","elyI","elyT"].forEach(function(id){$(id).addEventListener("input",renderElysis);});
+
+/* ---------- chromatography ---------- */
+var chrState={};
+function renderChroma(){
+  var p=$("chrDye").value.split("|"),rfRef=parseFloat(p[0]),col=p[1];
+  var front=parseFloat($("chrFront").value),spot=Math.min(parseFloat($("chrSpot").value),front);
+  $("chrFrontV").textContent=fmt(front,1);$("chrSpotV").textContent=fmt(spot,1);
+  var rf=spot/front,match=Math.abs(rf-rfRef)<=0.03;
+  $("chrStats").innerHTML=stat(fmt(rf,2),L("Rf المجهول","Unknown Rf"))+
+    stat(fmt(rfRef,2),L("Rf المرجعي","Reference Rf"))+
+    stat(match?L("تطابق ✓ نفس المادة غالبًا","Match ✓ likely same substance"):L("لا تطابق","No match"),L("المقارنة (±0.03)","Comparison (±0.03)"));
+  $("chrNote").textContent=L("Rf ثابت لنفس المادة في نفس المذيب ودرجة الحرارة؛ غيّر المذيب لفصل أفضل. قلم الرصاص لا الحبر لخط البداية.",
+    "Rf is constant for a substance in the same solvent/temperature; change solvent for better separation. Pencil, not ink, for the baseline.");
+  var base=88; /* % from top baseline */
+  $("chrFrontLine").style.top=(base-front/15*78)+"%";
+  var ref=$("chrRefSpot");ref.style.background=col;ref.style.top=(base-rfRef*front/15*78)+"%";ref.style.left="28%";
+  var unk=$("chrUnkSpot");unk.style.background=col;unk.style.top=(base-spot/15*78)+"%";unk.style.left="62%";
+  chrState={rf:rf,rfRef:rfRef,match:match};
+}
+["chrDye","chrFront","chrSpot"].forEach(function(id){$(id).addEventListener("input",renderChroma);});
+
+/* ---------- spectroscopy ---------- */
+var spState={};
+function renderSpectro(){
+  var p=$("spSpecies").value.split("|"),eps=parseFloat(p[0]),col=p[1],lam=p[2];
+  var cMmol=parseFloat($("spC").value),l=parseFloat($("spL").value),Aunk=parseFloat($("spAunk").value);
+  $("spCV").textContent=fmt(cMmol,2);$("spLV").textContent=fmt(l,1);$("spAV").textContent=fmt(Aunk,2);
+  var A=eps*l*cMmol/1000,T=Math.pow(10,-A)*100,cUnk=Aunk/(eps*l)*1000;
+  $("spStats").innerHTML=stat(fmt(A,3),L("الامتصاصية A","Absorbance A"))+
+    stat(fmt(T,1)+" %","%T")+
+    stat(fmt(cUnk,3)+" mmol/L",L("تركيز المجهول","Unknown concentration"))+
+    stat(lam+" nm","λmax");
+  $("spNote").textContent=A>1.5?L("A مرتفع: خفّف العينة — قانون بير ينحرف عند التراكيز العالية.","A is high: dilute the sample — Beer's law deviates at high concentration."):
+    L("اختر λmax لأعلى حساسية، ولون المرشح مكمل للون المحلول.","Measure at λmax for best sensitivity; filter colour is complementary to the solution.");
+  $("spLiq").style.background=col;$("spLiq").style.opacity=Math.min(1,0.15+A*0.55);
+  spState={A:A,c:cMmol,cUnk:cUnk,eps:eps};
+  var cmax=Math.max(0.05,1.2/(eps*l)*1000),g=setupCanvas($("spGraph")),ax=axes(g,0,cmax,0,Math.max(0.5,eps*l*cmax/1000),"c mmol/L","A");
+  var ctx=g.ctx;ctx.strokeStyle="#0aa6b8";ctx.lineWidth=2.5;ctx.beginPath();
+  ctx.moveTo(ax.px(0),ax.py(0));ctx.lineTo(ax.px(cmax),ax.py(eps*l*cmax/1000));ctx.stroke();
+  ctx.fillStyle="#e05299";ctx.beginPath();ctx.arc(ax.px(Math.min(cMmol,cmax)),ax.py(A),6,0,7);ctx.fill();
+  ctx.fillStyle="#e8930c";ctx.beginPath();ctx.arc(ax.px(Math.min(cUnk,cmax)),ax.py(Aunk),6,0,7);ctx.fill();
+}
+["spSpecies","spC","spL","spAunk"].forEach(function(id){$(id).addEventListener("input",renderSpectro);});
+
+/* ---------- organic tests ---------- */
+var ORG_POS={
+alkene:{br2:["يختفي لون البروم البرتقالي","orange bromine decolourises","#eef6f8","C=C addition: dibromoalkane forms"],
+dichromate:["لا تغير (قد يتأكسد ببطء)","no change","#f28c28",""]},
+alcohol:{dichromate:["برتقالي ← أخضر","orange → green","#43a047","1° alcohol oxidised to carboxylic acid"],
+na:["فوران H₂، يذوب الصوديوم","effervescence H₂, Na dissolves","#eef6f8","2ROH + 2Na → 2RONa + H₂"]},
+aldehyde:{tollens:["مرآة فضية على الأنبوبة","silver mirror forms","#c0c6cc","aldehyde oxidised; Ag⁺ → Ag"],
+dichromate:["برتقالي ← أخضر","orange → green","#43a047","aldehyde oxidised to carboxylic acid"],
+br2:["يختفي اللون ببطء (أكسدة)","slowly decolourises (oxidation)","#f5e6c8",""]},
+acid:{carbonate:["فوران CO₂ يعكّر ماء الجير","effervescence CO₂, limewater milky","#ffffff","2RCOOH + Na₂CO₃ → 2RCOONa + CO₂ + H₂O"],
+na:["فوران H₂ سريع","brisk H₂ effervescence","#eef6f8","2RCOOH + 2Na → 2RCOONa + H₂"]},
+phenol:{fecl3:["لون بنفسجي","purple colour","#7b3fe4","phenol–Fe³⁺ complex"],
+br2:["يختفي اللون + راسب أبيض","decolourises + white precipitate","#ffffff","2,4,6-tribromophenol"]},
+ester:{carbonate:["لا فوران؛ رائحة فاكهية","no effervescence; fruity smell","#f5e6c8","ester hydrolyses only on heating with alkali"]}};
+var orgState={};
+function renderOrganic(){
+  var comp=$("orgComp").value,test=$("orgTest").value;
+  var hit=ORG_POS[comp]&&ORG_POS[comp][test];
+  var defaults={br2:"#f28c28",tollens:"#eef0f4",dichromate:"#f28c28",carbonate:"#e6f0f4",fecl3:"#f2ddba",na:"#eef6f8"};
+  if(hit){
+    $("orgStats").innerHTML=stat(L("إيجابي ✓","Positive ✓"),L("النتيجة","Result"))+
+      stat(L(hit[0],hit[1]),L("المشاهدة","Observation"));
+    $("orgNote").textContent=hit[3]||"";
+    $("orgLiq").style.background=hit[2];
+    $("orgPpt").style.height=(comp==="phenol"&&test==="br2")?"18%":"0";
+    $("orgPpt").style.background="#fff";
+    orgState={comp:comp,test:test,obs:hit[1]};
+  }else{
+    $("orgStats").innerHTML=stat(L("سلبي","Negative"),L("النتيجة","Result"))+
+      stat(L("لا تغير ملحوظ","No observable change"),L("المشاهدة","Observation"));
+    $("orgNote").textContent=comp==="ketone"&&test==="tollens"?
+      L("الكيتون لا يتأكسد بسهولة — هذا ما يميزه عن الألدهيد.","Ketones resist oxidation — this distinguishes them from aldehydes."):
+      comp==="alkane"&&test==="br2"?L("الألكان لا يتفاعل مع البروم إلا بـ UV (استبدال جذري).","Alkanes react with bromine only under UV (free-radical substitution)."):"";
+    $("orgLiq").style.background=defaults[test];$("orgPpt").style.height="0";
+    orgState={comp:comp,test:test,obs:"negative"};
+  }
+  $("orgCaption").textContent=comp+" + "+test;
+}
+["orgComp","orgTest"].forEach(function(id){$(id).addEventListener("input",renderOrganic);});
+
+/* ---------- qualitative cations/anions ---------- */
+var CAT_TESTS={
+"Cu²⁺":{naoh:["راسب أزرق فاتح، لا يذوب بالزيادة","pale-blue ppt, insoluble in excess","#7db8e8"],nh3:["راسب أزرق ثم يذوب بالزيادة لمحلول أزرق داكن","blue ppt dissolving in excess to deep-blue solution","#1e5fd0"]},
+"Fe²⁺":{naoh:["راسب أخضر يتحول بنيًا بالهواء","green ppt turning brown in air","#7a9b4f"],nh3:["راسب أخضر، لا يذوب بالزيادة","green ppt, insoluble in excess","#7a9b4f"]},
+"Fe³⁺":{naoh:["راسب بني محمر، لا يذوب بالزيادة","red-brown ppt, insoluble in excess","#a8542a"],nh3:["راسب بني محمر، لا يذوب بالزيادة","red-brown ppt, insoluble in excess","#a8542a"]},
+"Zn²⁺":{naoh:["راسب أبيض يذوب بالزيادة (أمفوتيري)","white ppt dissolving in excess (amphoteric)","#f5f5f0"],nh3:["راسب أبيض يذوب بالزيادة (معقد أمين)","white ppt dissolving in excess (ammine complex)","#eef6f8"]},
+"Al³⁺":{naoh:["راسب أبيض يذوب بالزيادة (أمفوتيري)","white ppt dissolving in excess (amphoteric)","#f5f5f0"],nh3:["راسب أبيض لا يذوب بالزيادة","white ppt, insoluble in excess","#f5f5f0"]},
+"Ca²⁺":{naoh:["راسب أبيض خفيف، لا يذوب بالزيادة","slight white ppt, insoluble in excess","#f5f5f0"],nh3:["لا راسب (أو خفيف جدًا)","no precipitate","#eef6f8"]},
+"NH₄⁺":{naoh:["غاز أمونيا عند التسخين: يزرقّ ورقة عباد حمراء رطبة","ammonia gas on warming: turns damp red litmus blue","#eef6f8"],nh3:["لا تفاعل مميز","no distinctive reaction","#eef6f8"]},
+"Cr³⁺":{naoh:["راسب أخضر يذوب بالزيادة لمحلول أخضر","green ppt dissolving in excess to green solution","#43a047"],nh3:["راسب رمادي مخضر، يذوب جزئيًا بالزيادة","grey-green ppt, partly soluble in excess","#8fae94"]}};
+var AN_TESTS={
+co3:["HCl مخفف ← فوران CO₂ يعكّر ماء الجير","dilute HCl → CO₂ effervescence, limewater turns milky","CO₃²⁻ + 2H⁺ → CO₂ + H₂O"],
+so4:["BaCl₂ + HCl مخفف ← راسب أبيض BaSO₄ لا يذوب في الحمض","BaCl₂ + dilute HCl → white BaSO₄ ppt, insoluble in acid","Ba²⁺ + SO₄²⁻ → BaSO₄(s)"],
+cl:["AgNO₃ + HNO₃ مخفف ← راسب أبيض AgCl يذوب في NH₃ المخففة","AgNO₃ + dilute HNO₃ → white AgCl ppt, soluble in dilute NH₃","Ag⁺ + Cl⁻ → AgCl(s)"],
+br:["AgNO₃ + HNO₃ ← راسب كريمي AgBr يذوب جزئيًا في NH₃ المركزة","AgNO₃ + HNO₃ → cream AgBr ppt, partly soluble in conc. NH₃","Ag⁺ + Br⁻ → AgBr(s)"],
+i:["AgNO₃ + HNO₃ ← راسب أصفر AgI لا يذوب في NH₃","AgNO₃ + HNO₃ → yellow AgI ppt, insoluble in NH₃","Ag⁺ + I⁻ → AgI(s)"],
+no3:["Al + NaOH + تسخين ← غاز أمونيا يزرقّ عباد الشمس الأحمر الرطب","Al + NaOH, warm → ammonia turns damp red litmus blue","NO₃⁻ reduced to NH₃ by Al/OH⁻"],
+so3:["HCl مخفف ← غاز SO₂ خانق يبيّض ورقة KMnO₄ / يحوّل K₂Cr₂O₇ برتقالي←أخضر","dilute HCl → pungent SO₂; turns acidified K₂Cr₂O₇ orange→green","SO₃²⁻ + 2H⁺ → SO₂ + H₂O"]};
+var qual2State={};
+function renderQual2(){
+  var cat=$("catIon").value,reag=$("catReagent").value,hit=CAT_TESTS[cat][reag];
+  $("catStats").innerHTML=stat(L(hit[0],hit[1]),cat+" + "+(reag==="naoh"?"NaOH":"NH₃"));
+  var an=$("anIon").value,a=AN_TESTS[an];
+  $("anStats").innerHTML=stat(L(a[0],a[1]),L("المشاهدة المؤكدة","Confirmatory observation"));
+  $("anNote").textContent=a[2];
+  qual2State={cat:cat,an:an,obs:hit[1]};
+}
+["catIon","catReagent","anIon"].forEach(function(id){$(id).addEventListener("input",renderQual2);});
+
+/* ---------- periodic trends ---------- */
+var ELEMENTS=[
+["Li",3,2,1,152,520,0.98],["Be",4,2,2,112,900,1.57],["B",5,2,13,85,801,2.04],["C",6,2,14,77,1086,2.55],
+["N",7,2,15,75,1402,3.04],["O",8,2,16,73,1314,3.44],["F",9,2,17,72,1681,3.98],
+["Na",11,3,1,186,496,0.93],["Mg",12,3,2,160,738,1.31],["Al",13,3,13,143,578,1.61],["Si",14,3,14,118,787,1.90],
+["P",15,3,15,110,1012,2.19],["S",16,3,16,105,1000,2.58],["Cl",17,3,17,99,1251,3.16],
+["K",19,4,1,227,419,0.82],["Ca",20,4,2,197,590,1.00]];
+var trendState={};
+function fillElements(){
+  [$("elA"),$("elB")].forEach(function(sel,si){
+    if(sel.options.length)return;
+    ELEMENTS.forEach(function(e,i){var o=document.createElement("option");o.value=i;
+      o.textContent=e[0]+" · Z="+e[1]+" · "+L("دورة","period")+" "+e[2];sel.appendChild(o);});
+    sel.value=si===0?7:13; /* Na vs Cl */
+  });
+}
+function renderTrends(){
+  fillElements();
+  var a=ELEMENTS[parseInt($("elA").value)],b=ELEMENTS[parseInt($("elB").value)];
+  function row(e){return stat(e[0]+" r="+e[4]+" pm · IE₁="+e[5]+" · χ="+fmt(e[6]),
+    L("دورة","Period")+" "+e[2]+" · "+L("مجموعة","group")+" "+e[3]);}
+  $("trendStats").innerHTML=row(a)+row(b);
+  var bigger=a[4]===b[4]?null:(a[4]>b[4]?a:b),higherIE=a[5]>b[5]?a:b;
+  $("trendNote").textContent=(bigger?L("الأكبر نصف قطر: ","Larger radius: ")+bigger[0]+". ":"")+
+    L("الأعلى طاقة تأين: ","Higher IE₁: ")+higherIE[0]+". "+
+    L("عبر الدورة: شحنة نووية ↑ وحجب شبه ثابت ⇒ جذب أقوى ⇒ نصف قطر ↓ وIE وχ ↑. أسفل المجموعة: أغلفة أكثر وحجب أكبر ⇒ عكس ذلك.",
+      "Across a period: nuclear charge ↑, similar shielding ⇒ stronger attraction ⇒ radius ↓, IE and χ ↑. Down a group: more shells/shielding ⇒ the reverse.");
+  trendState={a:a[0],b:b[0]};
+  var p3=ELEMENTS.filter(function(e){return e[2]===3});
+  var g=setupCanvas($("trendGraph")),ax=axes(g,0,7,0,1400,"","IE₁ kJ/mol");
+  var ctx=g.ctx,bw=(ax.px(1)-ax.px(0))*0.62;
+  p3.forEach(function(e,i){
+    ctx.fillStyle=(e===a||e===b)?"#e05299":"#0aa6b8";
+    ctx.fillRect(ax.px(i+0.5)-bw/2,ax.py(e[5]),bw,ax.py(0)-ax.py(e[5]));
+    ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--ink");
+    ctx.font="bold 12px sans-serif";ctx.fillText(e[0],ax.px(i+0.5)-8,ax.py(0)+16);
+  });
+}
+["elA","elB"].forEach(function(id){$(id).addEventListener("input",renderTrends);});
+
+/* ---------- stoichiometry ---------- */
+var STOICH={
+water:{a:["H₂",2,2.016],b:["O₂",1,32.00],prod:["H₂O",2,18.015],eq:"2H₂ + O₂ → 2H₂O"},
+ammonia:{a:["N₂",1,28.014],b:["H₂",3,2.016],prod:["NH₃",2,17.031],eq:"N₂ + 3H₂ → 2NH₃"},
+caco3:{a:["CaCO₃",1,100.09],b:["HCl",2,36.46],prod:["CO₂",1,44.01],eq:"CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O"},
+copper:{a:["Al",2,26.98],b:["CuSO₄",3,159.61],prod:["Cu",3,63.55],eq:"2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu"},
+iron:{a:["Fe₂O₃",1,159.69],b:["CO",3,28.01],prod:["Fe",2,55.85],eq:"Fe₂O₃ + 3CO → 2Fe + 3CO₂"}};
+var stState={};
+function renderStoich(){
+  var r=STOICH[$("stRxn").value],mA=parseFloat($("stA").value),mB=parseFloat($("stB").value),act=parseFloat($("stActual").value);
+  $("stALbl").textContent=L("كتلة","Mass")+" "+r.a[0];$("stBLbl").textContent=L("كتلة","Mass")+" "+r.b[0];
+  $("stAV").textContent=mA;$("stBV").textContent=mB;$("stActV").textContent=fmt(act,1);
+  var nA=mA/r.a[2],nB=mB/r.b[2],extentA=nA/r.a[1],extentB=nB/r.b[1];
+  var limA=extentA<=extentB,extent=Math.min(extentA,extentB);
+  var theo=extent*r.prod[1]*r.prod[2];
+  var excessMass=limA?(nB-extent*r.b[1])*r.b[2]:(nA-extent*r.a[1])*r.a[2];
+  var pct=theo>0?act/theo*100:0;
+  var atomEco=r.prod[1]*r.prod[2]/(r.a[1]*r.a[2]+r.b[1]*r.b[2])*100;
+  $("stStats").innerHTML=stat(fmt(nA,3)+" mol",r.a[0])+stat(fmt(nB,3)+" mol",r.b[0])+
+    stat(limA?r.a[0]:r.b[0],L("العامل المحدِّد","Limiting reagent"))+
+    stat(fmt(theo,1)+" g "+r.prod[0],L("الناتج النظري","Theoretical yield"))+
+    stat(fmt(excessMass,1)+" g",L("الفائض المتبقي","Excess remaining"))+
+    stat(fmt(pct,1)+" %",L("نسبة الناتج","Percentage yield"))+
+    stat(fmt(atomEco,1)+" %",L("اقتصاد الذرات (للناتج الرئيسي)","Atom economy (main product)"));
+  $("stNote").textContent=pct>100?L("ناتج >100% مستحيل نقيًا: العينة رطبة/ملوثة أو خطأ وزن.","Yield >100% impossible for pure product: wet/impure sample or weighing error."):
+    L("أسباب نقص الناتج: تفاعل غير مكتمل، فقد أثناء النقل/الترشيح، تفاعلات جانبية.","Yield losses: incomplete reaction, transfer/filtration losses, side reactions.");
+  $("stViz").innerHTML='<div class="shiftrow">'+r.eq+'</div><div class="shiftrow big">'+
+    L("المحدِّد: ","Limiting: ")+(limA?r.a[0]:r.b[0])+" → "+fmt(theo,1)+" g "+r.prod[0]+"</div>";
+  stState={eq:r.eq,theo:theo,lim:limA?r.a[0]:r.b[0],pct:pct};
+}
+["stRxn","stA","stB","stActual"].forEach(function(id){$(id).addEventListener("input",renderStoich);});
+
+/* ---------- unknowns challenge ---------- */
+var CHAL_TESTS=[["flame","اختبار اللهب","Flame test"],["naoh","NaOH بزيادة","NaOH excess"],
+["agno3","AgNO₃ + HNO₃","AgNO₃ + HNO₃"],["bacl2","BaCl₂ + HCl","BaCl₂ + HCl"],
+["br2","ماء البروم","Bromine water"],["tollens","كاشف تولنز","Tollens' reagent"],
+["carbonate","Na₂CO₃","Na₂CO₃"],["ph","ورقة pH","pH paper"]];
+var UNKNOWNS=[
+{name:"CuSO₄",col:"#bcd9f2",t:{flame:["لهب أخضر مزرق","blue-green flame"],naoh:["راسب أزرق فاتح لا يذوب بالزيادة","pale-blue ppt, insoluble in excess"],agno3:["لا راسب","no precipitate"],bacl2:["راسب أبيض BaSO₄","white BaSO₄ precipitate"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["راسب أخضر مزرق","blue-green precipitate"],ph:["pH ≈ 4 حمضي خفيف","pH ≈ 4, slightly acidic"]}},
+{name:"NaCl",col:"#eef6f8",t:{flame:["لهب أصفر ذهبي قوي","intense golden-yellow flame"],naoh:["لا راسب","no precipitate"],agno3:["راسب أبيض AgCl يذوب في NH₃ المخففة","white AgCl ppt, soluble in dilute NH₃"],bacl2:["لا راسب","no precipitate"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["لا راسب","no precipitate"],ph:["pH ≈ 7 متعادل","pH ≈ 7, neutral"]}},
+{name:"FeCl₃",col:"#f2ddba",t:{flame:["لا لون لهب مميز","no distinctive flame colour"],naoh:["راسب بني محمر","red-brown precipitate"],agno3:["راسب أبيض AgCl","white AgCl precipitate"],bacl2:["لا راسب","no precipitate"],br2:["لا تغير واضح","no clear change"],tollens:["لا مرآة","no mirror"],carbonate:["راسب بني + فوران","brown ppt + effervescence"],ph:["pH ≈ 2 حمضي","pH ≈ 2, acidic"]}},
+{name:"K₂CO₃",col:"#eef6f8",t:{flame:["لهب ليلكي","lilac flame"],naoh:["لا راسب","no precipitate"],agno3:["راسب أصفر باهت Ag₂CO₃","pale-yellow Ag₂CO₃ precipitate"],bacl2:["راسب أبيض BaCO₃ يذوب في HCl بفوران","white BaCO₃ ppt, dissolves in HCl with fizzing"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["لا تغير","no change"],ph:["pH ≈ 11 قاعدي","pH ≈ 11, alkaline"]}},
+{name:"CaCl₂",col:"#eef6f8",t:{flame:["لهب أحمر قرميدي","brick-red flame"],naoh:["راسب أبيض خفيف","slight white precipitate"],agno3:["راسب أبيض AgCl","white AgCl precipitate"],bacl2:["لا راسب","no precipitate"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["راسب أبيض CaCO₃","white CaCO₃ precipitate"],ph:["pH ≈ 7","pH ≈ 7"]}},
+{name:"KI",col:"#eef6f8",t:{flame:["لهب ليلكي","lilac flame"],naoh:["لا راسب","no precipitate"],agno3:["راسب أصفر AgI لا يذوب في NH₃","yellow AgI ppt, insoluble in NH₃"],bacl2:["لا راسب","no precipitate"],br2:["لون بني (تحرر I₂)","brown colour (I₂ liberated)"],tollens:["لا مرآة","no mirror"],carbonate:["لا راسب","no precipitate"],ph:["pH ≈ 7","pH ≈ 7"]}},
+{name:"glucose",col:"#eef6f8",t:{flame:["يحترق/يتكرمل، لا لون مميز","chars/caramelises, no distinctive colour"],naoh:["لا راسب؛ يصفر عند التسخين","no ppt; yellows on heating"],agno3:["لا راسب","no precipitate"],bacl2:["لا راسب","no precipitate"],br2:["يختفي اللون ببطء","slowly decolourises"],tollens:["مرآة فضية ✓","silver mirror ✓"],carbonate:["لا فوران","no effervescence"],ph:["pH ≈ 7","pH ≈ 7"]}},
+{name:"CH₃COOH",col:"#eef6f8",t:{flame:["لا لون مميز؛ رائحة خل","no colour; vinegar smell"],naoh:["لا راسب؛ تعادل","no ppt; neutralisation"],agno3:["لا راسب","no precipitate"],bacl2:["لا راسب","no precipitate"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["فوران CO₂","CO₂ effervescence"],ph:["pH ≈ 3 حمضي","pH ≈ 3, acidic"]}},
+{name:"NH₄Cl",col:"#eef6f8",t:{flame:["لا لون مميز","no distinctive colour"],naoh:["عند التسخين: أمونيا تزرقّ عباد الشمس الأحمر الرطب","on warming: ammonia turns damp red litmus blue"],agno3:["راسب أبيض AgCl","white AgCl precipitate"],bacl2:["لا راسب","no precipitate"],br2:["لا تغير","no change"],tollens:["لا مرآة","no mirror"],carbonate:["لا راسب","no precipitate"],ph:["pH ≈ 5 حمضي خفيف","pH ≈ 5, slightly acidic"]}}];
+var chal={idx:Math.floor(Math.random()*UNKNOWNS.length),used:[],score:0,round:1,done:false,fb:"",fbOk:null};
+function chalNew(){
+  var next;do{next=Math.floor(Math.random()*UNKNOWNS.length);}while(next===chal.idx&&UNKNOWNS.length>1);
+  chal.idx=next;chal.used=[];chal.done=false;chal.fb="";chal.fbOk=null;renderChallenge();
+}
+function renderChallenge(){
+  var ts=$("chalTest");ts.innerHTML="";
+  CHAL_TESTS.forEach(function(t){var o=document.createElement("option");o.value=t[0];
+    o.textContent=L(t[1],t[2])+(chal.used.indexOf(t[0])>=0?" ✓":"");ts.appendChild(o);});
+  var gs=$("chalGuess");var prev=gs.value;gs.innerHTML="";
+  UNKNOWNS.forEach(function(u){var o=document.createElement("option");o.value=u.name;o.textContent=u.name;gs.appendChild(o);});
+  if(prev)gs.value=prev;
+  $("chalScore").innerHTML=stat(chal.score,L("النقاط الكلية","Total score"))+
+    stat(chal.round,L("الجولة","Round"))+
+    stat(chal.used.length,L("اختبارات مستخدمة","Tests used"))+
+    stat(Math.max(20,100-10*chal.used.length),L("نقاط متاحة الآن","Points available now"));
+  $("chalLiq").style.background=UNKNOWNS[chal.idx].col;
+  $("chalPpt").style.height=chal.used.some(function(k){return k==="naoh"||k==="agno3"||k==="bacl2"||k==="carbonate";})?"14%":"0";
+  $("chalPpt").style.background="#f5f5f0";
+  $("chalLog").innerHTML=chal.used.length?chal.used.map(function(k){
+    var t=CHAL_TESTS.filter(function(x){return x[0]===k})[0];
+    return "<div>• <b>"+L(t[1],t[2])+":</b> "+L(UNKNOWNS[chal.idx].t[k][0],UNKNOWNS[chal.idx].t[k][1])+"</div>";}).join(""):
+    L("لا مشاهدات بعد — اختر أول اختبار.","No observations yet — choose your first test.");
+  var fb=$("chalFb");fb.textContent=chal.fb;
+  fb.className="fb "+(chal.fbOk===true?"ok":chal.fbOk===false?"no":"");
+}
+$("chalRun").addEventListener("click",function(){
+  if(chal.done)return;
+  var k=$("chalTest").value;
+  if(chal.used.indexOf(k)<0)chal.used.push(k);
+  renderChallenge();
+});
+$("chalNew").addEventListener("click",function(){chal.round++;chalNew();});
+$("chalCheck").addEventListener("click",function(){
+  if(chal.done)return;
+  var guess=$("chalGuess").value,truth=UNKNOWNS[chal.idx].name;
+  chal.done=true;
+  if(guess===truth){var pts=Math.max(20,100-10*chal.used.length);chal.score+=pts;chal.fbOk=true;
+    chal.fb=L("صح ✓ المجهول ","Correct ✓ The unknown was ")+truth+" (+"+pts+")";}
+  else{chal.fbOk=false;chal.fb=L("خطأ ✗ المجهول كان ","Wrong ✗ The unknown was ")+truth+
+    L(" — راجع المشاهدات ثم ابدأ مجهولًا جديدًا."," — review the observations, then start a new unknown.");}
+  renderChallenge();
+});
+
+/* ---------- teacher worksheet ---------- */
+var WS={
+titration:{t:["المعايرة الحمضية–القاعدية","Acid–base titration"],obj:["حساب تركيز مجهول من حجم التكافؤ واختيار الكاشف المناسب.","Calculate an unknown concentration from equivalence volume and choose a suitable indicator."],
+q:[[["25.00 mL من NaOH عُيّرت بـ HCl تركيزه 0.100 M فكان حجم التكافؤ 20.00 mL. احسب تركيز NaOH.","25.00 mL NaOH is titrated with 0.100 M HCl; equivalence volume 20.00 mL. Find [NaOH]."],["C = 0.100×20.00/25.00 = 0.0800 M","C = 0.100×20.00/25.00 = 0.0800 M"]],
+[["لماذا يصلح الفينولفثالين لمعايرة حمض ضعيف بقاعدة قوية ولا يصلح الميثيل البرتقالي؟","Why is phenolphthalein suitable for weak acid vs strong base but methyl orange is not?"],["pH التكافؤ >7 ومدى الفينولفثالين 8.2–10 داخل القفزة الحادة.","Equivalence pH >7; phenolphthalein range 8.2–10 lies in the steep jump."]],
+[["ما pH عند نصف التكافؤ لحمض pKa=4.76؟ علّل.","What is pH at half-equivalence for an acid with pKa=4.76? Explain."],["pH=pKa=4.76 لأن [HA]=[A⁻].","pH=pKa=4.76 because [HA]=[A⁻]."]]]},
+thermo:{t:["قياس الحرارة ΔH","Calorimetry ΔH"],obj:["حساب ΔH من q=mcΔT وتقييم مصادر الخطأ.","Calculate ΔH from q=mcΔT and evaluate error sources."],
+q:[[["100 g محلول ارتفعت حرارته 6.8 °C عند تعادل 0.050 mol. احسب ΔH.","100 g solution rises 6.8 °C neutralising 0.050 mol. Calculate ΔH."],["q=100×4.18×6.8=2842 J؛ ΔH=−2.842/0.050=−56.8 kJ/mol","q=100×4.18×6.8=2842 J; ΔH=−2.842/0.050=−56.8 kJ/mol"]],
+[["لماذا تكون القيمة التجريبية عادة أقل مقدارًا من المرجعية؟","Why is the experimental value usually smaller in magnitude?"],["فقد حرارة للهواء والكوب.","Heat loss to air and cup."]]]},
+equil:{t:["الاتزان ولوشاتيليه","Equilibrium & Le Chatelier"],obj:["التنبؤ بإزاحة الاتزان مع الحرارة والضغط والتركيز.","Predict equilibrium shifts with temperature, pressure and concentration."],
+q:[[["N₂+3H₂⇌2NH₃ ΔH=−92. أثر رفع الضغط وخفض الحرارة على الناتج؟","N₂+3H₂⇌2NH₃ ΔH=−92. Effect of higher pressure and lower temperature on yield?"],["كلاهما يزيح يمينًا؛ لكن الحرارة المنخفضة تبطئ السرعة.","Both shift right; but low temperature slows the rate."]],
+[["هل يغير العامل الحفاز Kc؟","Does a catalyst change Kc?"],["لا، يسرّع الاتزان فقط.","No, it only speeds reaching equilibrium."]]]},
+buffer:{t:["المحاليل المنظمة","Buffers"],obj:["استخدام هندرسون–هاسلبالخ وشرح آلية البفر.","Use Henderson–Hasselbalch and explain buffer action."],
+q:[[["بفر حمض خليك pKa=4.76 ونسبة [A⁻]/[HA]=2. احسب pH.","Acetate buffer pKa=4.76, [A⁻]/[HA]=2. Calculate pH."],["pH=4.76+log2=5.06","pH=4.76+log2=5.06"]],
+[["اكتب معادلتي امتصاص H⁺ وOH⁻ في بفر الخلات.","Write equations for absorbing H⁺ and OH⁻ in acetate buffer."],["CH₃COO⁻+H⁺→CH₃COOH؛ CH₃COOH+OH⁻→CH₃COO⁻+H₂O","CH₃COO⁻+H⁺→CH₃COOH; CH₃COOH+OH⁻→CH₃COO⁻+H₂O"]]]},
+ksp:{t:["الذوبانية وKsp","Solubility & Ksp"],obj:["حساب الذوبانية من Ksp والتنبؤ بالترسيب بـ Q.","Calculate solubility from Ksp and predict precipitation with Q."],
+q:[[["Ksp لـ AgCl يساوي 1.8×10⁻¹⁰. احسب ذوبانيته المولية.","Ksp(AgCl)=1.8×10⁻¹⁰. Calculate molar solubility."],["s=√Ksp=1.34×10⁻⁵ mol/L","s=√Ksp=1.34×10⁻⁵ mol/L"]],
+[["متى يحدث الترسيب؟","When does precipitation occur?"],["عندما Q>Ksp.","When Q>Ksp."]]]},
+electrolysis:{t:["التحليل الكهربائي","Electrolysis"],obj:["تطبيق قوانين فاراداي لحساب كتلة المترسب.","Apply Faraday's laws to deposited mass."],
+q:[[["تيار 1.5 A لمدة 20 دقيقة في CuSO₄. احسب كتلة النحاس.","1.5 A for 20 min through CuSO₄. Mass of copper?"],["Q=1800 C؛ n(e)=0.01865؛ n(Cu)=0.00933؛ m=0.59 g","Q=1800 C; n(e)=0.01865; n(Cu)=0.00933; m=0.59 g"]],
+[["لماذا حجم H₂ ضعف O₂ في تحليل الماء؟","Why is H₂ volume double O₂ in water electrolysis?"],["2H₂O→2H₂+O₂ نسبة مولية 2:1.","2H₂O→2H₂+O₂, mole ratio 2:1."]]]},
+spectro:{t:["قانون بير–لامبرت","Beer–Lambert law"],obj:["بناء منحنى معايرة وتحديد تركيز مجهول.","Build a calibration curve and find an unknown concentration."],
+q:[[["ε=2400 وl=1 cm وA=0.60. احسب c.","ε=2400, l=1 cm, A=0.60. Calculate c."],["c=A/εl=2.5×10⁻⁴ mol/L","c=A/εl=2.5×10⁻⁴ mol/L"]],
+[["لماذا نقيس عند λmax؟","Why measure at λmax?"],["أعلى حساسية وأقل خطأ نسبي.","Maximum sensitivity, smallest relative error."]]]},
+stoich:{t:["العامل المحدِّد والناتج","Limiting reagent & yield"],obj:["تحديد المحدِّد وحساب الناتج النظري والمئوي.","Find limiting reagent; calculate theoretical and percentage yield."],
+q:[[["10 g H₂ مع 80 g O₂: 2H₂+O₂→2H₂O. المحدِّد وكتلة الماء النظرية؟","10 g H₂ with 80 g O₂: 2H₂+O₂→2H₂O. Limiting reagent and theoretical water mass?"],["n(H₂)=4.96، n(O₂)=2.50؛ H₂ محدِّد تقريبًا (يحتاج 2.48 mol O₂)؛ الماء ≈89 g","n(H₂)=4.96, n(O₂)=2.50; H₂ limiting (needs 2.48 mol O₂); water ≈89 g"]],
+[["ناتج فعلي 70 g من نظري 89 g: النسبة؟","Actual 70 g from theoretical 89 g: percentage?"],["70/89×100≈79%","70/89×100≈79%"]]]},
+organic:{t:["اختبارات المجموعات الوظيفية","Functional-group tests"],obj:["تمييز الألكين والألدهيد والحمض الكربوكسيلي باختبارات نوعية.","Distinguish alkene, aldehyde and carboxylic acid with specific tests."],
+q:[[["مركب يزيل لون البروم ويعطي مرآة فضية مع تولنز. ما مجموعته؟","A compound decolourises bromine and gives a silver mirror with Tollens'. Functional group?"],["ألدهيد (قد يكون سكرًا مختزلًا كالجلوكوز).","Aldehyde (possibly a reducing sugar like glucose)."]],
+[["كيف تميز حمضًا كربوكسيليًا من كحول؟","How distinguish carboxylic acid from alcohol?"],["Na₂CO₃: فوران CO₂ مع الحمض فقط.","Na₂CO₃: CO₂ effervescence with acid only."]]]},
+qual2:{t:["التحليل الوصفي للأيونات","Qualitative ion analysis"],obj:["تحديد كاتيونات وأنيونات من المشاهدات.","Identify cations and anions from observations."],
+q:[[["راسب أبيض مع NaOH يذوب بالزيادة، ولا يذوب مع NH₃ بالزيادة. الكاتيون؟","White ppt with NaOH dissolving in excess, but not in excess NH₃. Cation?"],["Al³⁺ (الخارصين يذوب في كليهما).","Al³⁺ (zinc dissolves in both)."]],
+[["راسب أصفر مع AgNO₃/HNO₃ لا يذوب في NH₃. الأنيون؟","Yellow ppt with AgNO₃/HNO₃, insoluble in NH₃. Anion?"],["I⁻ يوديد.","I⁻ iodide."]]]}};
+function wsText(withKey){
+  var key=$("wsExp").value,w=WS[key],lvl=$("wsLevel").value;
+  var lines=[];
+  lines.push("ABDEENOLOGY Virtual Chemistry Lab");
+  lines.push(L(w.t[0],w.t[1])+" — "+(lvl==="advanced"?"AP/IB/IGCSE":L("أساسي","Core")));
+  lines.push(L("الاسم: ....................  الفصل: ........  التاريخ: ........","Name: ....................  Class: ........  Date: ........"));
+  lines.push("");
+  lines.push(L("الهدف: ","Objective: ")+L(w.obj[0],w.obj[1]));
+  lines.push(L("الأمان: نظارة أمان وقفازات؛ اقرأ بطاقة GHS قبل البدء.","Safety: safety glasses and gloves; read the GHS card before starting."));
+  lines.push("");
+  lines.push(L("الأسئلة:","Questions:"));
+  w.q.forEach(function(item,i){
+    lines.push((i+1)+". "+L(item[0][0],item[0][1]));
+    lines.push("   "+L("الإجابة: ________________________________________","Answer: ________________________________________"));
+    if(withKey)lines.push("   ✓ "+L(item[1][0],item[1][1]));
+  });
+  if(lvl==="advanced"){
+    lines.push((w.q.length+1)+". "+L("ناقش مصدرين للخطأ التجريبي وكيف تقللهما، مع أثر كل منهما على النتيجة.",
+      "Discuss two sources of experimental error, how to reduce them, and each one's effect on the result."));
+    lines.push("   "+L("الإجابة: ________________________________________","Answer: ________________________________________"));
+  }
+  lines.push("");
+  lines.push(L("سجّل قراءاتك في دفتر المختبر داخل التطبيق ونزّلها CSV لتقريرك.",
+    "Log your readings in the in-app lab notebook and download CSV for your report."));
+  return lines.join("\n");
+}
+function renderWorksheet(){
+  var sel=$("wsExp");
+  if(!sel.options.length){
+    Object.keys(WS).forEach(function(k){var o=document.createElement("option");o.value=k;
+      o.textContent=WS[k].t[0]+" / "+WS[k].t[1];sel.appendChild(o);});
+  }
+  $("wsPreview").textContent=wsText($("wsKey").value==="yes");
+}
+["wsExp","wsLevel","wsKey"].forEach(function(id){$(id).addEventListener("input",renderWorksheet);});
+$("wsDownload").addEventListener("click",function(){
+  var txt=wsText($("wsKey").value==="yes");
+  var esc=txt.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  var html="<!doctype html><html lang='"+lang+"' dir='"+(lang==="ar"?"rtl":"ltr")+"'><head><meta charset='utf-8'>"+
+    "<title>ABDEENOLOGY Worksheet</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:36px;line-height:1.9;color:#12242e}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:18mm}}</style></head>"+
+    "<body><pre>"+esc+"</pre></body></html>";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="abdeenology-worksheet-"+$("wsExp").value+".html";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+$("wsCopy").addEventListener("click",function(){
+  var txt=wsText($("wsKey").value==="yes");
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){
+    $("wsMsg").textContent=L("اتنسخت ✓","Copied ✓");});}
+});
+
+
+/* ---------- safety ---------- */
+var GHS=[["♨","قابل للاشتعال","Flammable"],["☠","سام حاد","Acute toxic"],["⚗","آكّال","Corrosive"],
+["!","مهيّج / ضار","Irritant / harmful"],["✸","متفجر","Explosive"],["♻","خطر بيئي","Environmental hazard"],
+["◉","خطر صحي تنفسي","Respiratory hazard"],["⭕","مؤكسد","Oxidiser"]];
+var REAGENTS=[
+["HCl (conc.)","⚗","Corrosive — burns skin/eyes; add acid to water"],
+["NaOH","⚗","Corrosive — exothermic dissolving; eye protection essential"],
+["CuSO₄·5H₂O","! / ♻","Harmful, toxic to aquatic life — do not pour down sink"],
+["AgNO₃","⚗ / ♻","Corrosive, stains skin black, environmental hazard"],
+["Pb(NO₃)₂","☠ / ♻","Toxic (lead) — gloves, collect waste separately"],
+["H₂SO₄ (conc.)","⚗","Severely corrosive, dehydrating — acid into water only"]];
+function renderSafety(){
+  $("ghsGrid").innerHTML=GHS.map(function(g){
+    return '<div class="card"><div class="diamond"><span>'+g[0]+'</span></div><b>'+L(g[1],g[2])+'</b></div>';}).join("");
+  $("reagentTable").innerHTML="<tr><th>"+L("الكاشف","Reagent")+"</th><th>GHS</th><th>"+L("التعامل الآمن","Safe handling")+"</th></tr>"+
+    REAGENTS.map(function(r){return "<tr><td dir='ltr'>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("");
+}
+
+/* ---------- notebook ---------- */
+var notebook=[];
+function readingFor(kind){
+  if(kind==="titration")return [L("معايرة","Titration"),
+    (titState.type==="strong"?"HCl":"CH₃COOH")+" "+fmt(titState.Ca)+" M + NaOH "+fmt(titState.Vb,2)+" mL → pH "+fmt(titState.ph)+" (Veq "+fmt(titState.Veq)+" mL)"];
+  if(kind==="conc")return [L("تركيز/تخفيف","Concentration"),
+    fmt(concState.C)+" M × "+concState.Vml+" mL → "+fmt(concState.mass)+" g; C₂="+fmt(concState.C2,3)+" M"];
+  if(kind==="kinetics")return [L("حركية","Kinetics"),
+    "order "+kinState.n+", T="+kinState.T+" K, k="+kinState.k.toExponential(2)+", [A]("+kinState.t+"s)="+fmt(kinState.At,3)+" M"];
+  if(kind==="gas")return [L("غازات","Gases"),
+    "P="+fmt(gasState.P)+" atm, T="+gasState.T+" K, n="+fmt(gasState.n,1)+" mol → V="+fmt(gasState.V)+" L"];
+  if(kind==="electro")return [L("خلية دانيال","Daniell cell"),
+    "[Zn²⁺]="+cellState.zn.toExponential(1)+", [Cu²⁺]="+cellState.cu.toExponential(1)+", T="+cellState.T+" K → E="+fmt(cellState.E,3)+" V"];
+  if(kind==="thermo")return [L("قياس حرارة","Calorimetry"),"ΔT="+fmt(calState.dT,1)+" °C, n="+fmt(calState.n)+" mol → ΔH="+fmt(calState.dH,1)+" kJ/mol"];
+  if(kind==="equil")return [L("اتزان","Equilibrium"),eqState.eq+", T="+eqState.T+" K, P="+fmt(eqState.P,1)+" atm, K="+eqState.K.toExponential(2)];
+  if(kind==="buffer")return [L("بفر","Buffer"),"pKa="+fmt(bufState.pKa)+", ratio="+fmt(bufState.ratio,2)+" → pH="+fmt(bufState.ph)];
+  if(kind==="ksp")return ["Ksp",kspState.name+" s="+kspState.s.toExponential(2)+" mol/L, Q="+kspState.Q.toExponential(2)+" ppt="+kspState.ppt];
+  if(kind==="electrolysis")return [L("تحليل كهربائي","Electrolysis"),"I="+fmt(elyState.I,1)+" A, t="+elyState.t+" min, Q="+fmt(elyState.Q,0)+" C → m="+fmt(elyState.mass,3)+" g"];
+  if(kind==="chroma")return [L("كروماتوغرافيا","Chromatography"),"Rf unknown="+fmt(chrState.rf,2)+", ref="+fmt(chrState.rfRef,2)+", match="+chrState.match];
+  if(kind==="spectro")return [L("مطيافية","Spectroscopy"),"A="+fmt(spState.A,3)+", c="+fmt(spState.c,2)+" mmol/L, unknown="+fmt(spState.cUnk,3)+" mmol/L"];
+  if(kind==="organic")return [L("عضوية","Organic"),orgState.comp+" + "+orgState.test+" → "+orgState.obs];
+  if(kind==="qual2")return [L("تحليل وصفي","Qualitative"),qual2State.cat+" / "+qual2State.an+" → "+qual2State.obs];
+  if(kind==="trends")return [L("اتجاهات دورية","Periodic trends"),trendState.a+" vs "+trendState.b];
+  if(kind==="stoich")return [L("عامل محدد","Limiting reagent"),stState.eq+", limiting="+stState.lim+", theoretical="+fmt(stState.theo,1)+" g, yield="+fmt(stState.pct,1)+"%"];
+  return [L("ترسيب","Precipitation"),qualState.a+" + "+qualState.b+" → "+qualState.ppt];
+}
+function renderNotebook(){
+  var tb=$("nbBody");
+  if(!notebook.length){tb.innerHTML='<tr><td colspan="4" class="note">'+L(STR.nbEmpty[0],STR.nbEmpty[1])+"</td></tr>";return;}
+  tb.innerHTML=notebook.map(function(r,i){
+    return "<tr><td>"+(i+1)+"</td><td>"+r[0]+"</td><td dir='ltr'>"+r[1]+"</td><td>"+r[2]+"</td></tr>";}).join("");
+}
+document.querySelectorAll("[data-log]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var r=readingFor(btn.getAttribute("data-log"));
+    r.push(new Date().toLocaleTimeString());
+    notebook.push(r);renderNotebook();
+    $("notebook").scrollIntoView({behavior:"smooth"});
+  });
+});
+$("clearNb").addEventListener("click",function(){notebook=[];renderNotebook();$("copyMsg").textContent="";});
+$("csvBtn").addEventListener("click",function(){
+  var csv="experiment,reading,time\n"+notebook.map(function(r){
+    return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",");}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="abdeenology-lab-notebook.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+$("copyBtn").addEventListener("click",function(){
+  var txt=notebook.map(function(r,i){return (i+1)+". "+r[0]+" — "+r[1]+" ("+r[2]+")";}).join("\n");
+  if(navigator.clipboard&&txt){navigator.clipboard.writeText(txt).then(function(){
+    $("copyMsg").textContent=L("اتنسخت ✓","Copied ✓");});}
+  else $("copyMsg").textContent=L("لا قراءات لنسخها بعد.","No readings to copy yet.");
+});
+
+/* ---------- quiz ---------- */
+var QUIZ=[
+{q:["25.00 mL من HCl تركيزه 0.100 M عُيّر بـ NaOH تركيزه 0.100 M. حجم التكافؤ؟",
+    "25.00 mL of 0.100 M HCl is titrated with 0.100 M NaOH. Equivalence volume?"],
+ opts:["12.50 mL","25.00 mL","50.00 mL"],a:1,
+ why:["Veq = CaVa/Cb = 0.100×25.00/0.100 = 25.00 mL","Veq = CaVa/Cb = 0.100×25.00/0.100 = 25.00 mL"]},
+{q:["pH عند نقطة تكافؤ معايرة حمض الإيثانويك (ضعيف) بـ NaOH يكون…",
+    "At the equivalence point of ethanoic acid (weak) vs NaOH, pH is…"],
+ opts:["< 7","= 7","> 7"],a:2,
+ why:["أيون الإيثانوات يتميّه منتجًا OH⁻، فالمحلول قاعدي (نحو 8.72 عند 0.1 M).","Ethanoate hydrolyses producing OH⁻, so the solution is alkaline (≈8.72 at 0.1 M)."]},
+{q:["حجم 2 mol غاز مثالي عند STP (273.15 K, 1 atm)؟","Volume of 2 mol ideal gas at STP (273.15 K, 1 atm)?"],
+ opts:["22.4 L","44.8 L","11.2 L"],a:1,
+ why:["V = nRT/P = 2×0.082057×273.15/1 = 44.8 L","V = nRT/P = 2×0.082057×273.15/1 = 44.8 L"]},
+{q:["في خلية دانيال، أي قطب هو المصعد (الأكسدة)؟","In a Daniell cell, which electrode is the anode (oxidation)?"],
+ opts:["Cu","Zn","الجسر الملحي / salt bridge"],a:1,
+ why:["Zn أنشط: Zn → Zn²⁺ + 2e⁻ (E° = −0.76 V).","Zn is more reactive: Zn → Zn²⁺ + 2e⁻ (E° = −0.76 V)."]},
+{q:["لون لهب أيون البوتاسيوم K⁺؟","Flame colour of potassium ions K⁺?"],
+ opts:["أصفر ذهبي / golden yellow","ليلكي / lilac","أخضر تفاحي / apple-green"],a:1,
+ why:["K⁺ يعطي لهبًا ليلكيًا؛ الأصفر للصوديوم والأخضر للباريوم.","K⁺ gives a lilac flame; yellow is sodium, green is barium."]},
+{q:["خلط Pb(NO₃)₂ مع KI يعطي…","Mixing Pb(NO₃)₂ with KI gives…"],
+ opts:["راسب أصفر PbI₂ / yellow PbI₂ precipitate","لا تفاعل / no reaction","راسب أبيض AgCl / white AgCl"],a:0,
+ why:["Pb²⁺ + 2I⁻ → PbI₂(s) الأصفر الذهبي.","Pb²⁺ + 2I⁻ → PbI₂(s), golden yellow."]}];
+function renderQuiz(){
+  $("quizBox").innerHTML=QUIZ.map(function(item,qi){
+    return '<div class="quizq"><b>'+(qi+1)+". "+L(item.q[0],item.q[1])+"</b>"+
+      item.opts.map(function(o,oi){
+        return '<label><input type="radio" name="q'+qi+'" value="'+oi+'"><span dir="auto">'+o+"</span></label>";}).join("")+
+      '<div class="fb" id="fb'+qi+'"></div></div>';}).join("");
+  $("quizScore").textContent="";
+}
+$("quizBtn").addEventListener("click",function(){
+  var score=0;
+  QUIZ.forEach(function(item,qi){
+    var sel=document.querySelector('input[name="q'+qi+'"]:checked'),fb=$("fb"+qi);
+    if(sel&&parseInt(sel.value)===item.a){score++;fb.className="fb ok";fb.textContent="✓ "+L(item.why[0],item.why[1]);}
+    else{fb.className="fb no";fb.textContent="✗ "+L(item.why[0],item.why[1]);}
+  });
+  $("quizScore").textContent=score+" / "+QUIZ.length;
+});
+
+/* ---------- init ---------- */
+function renderAll(){
+  renderTitration();renderConc();renderKinetics();renderGas();renderCell();
+  renderFlame();renderPpt();renderCal();renderEquil();renderBuffer();renderKsp();
+  renderElysis();renderChroma();renderSpectro();renderOrganic();renderQual2();
+  renderTrends();renderStoich();renderChallenge();renderWorksheet();
+  renderSafety();renderNotebook();renderQuiz();
+}
+var rsz;window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){renderTitration();renderKinetics();renderSpectro();renderTrends();},180);});
+applyLang();
+</script>
+</body>
+</html>
