@@ -628,7 +628,320 @@ h1 .ic3d{margin-inline-end:6px}
     </aside>
   </div>
 
-  <!-- Lewis + VSEPR -->
+  <!-- ===== Voice + Hand AR + Cauldron (idea adapted from damiansire/web-ar-molecule-lab, MIT) ===== -->
+<style>
+#cauldronPanel{margin-top:14px}
+#cauldronPanel .cauldron{position:relative;min-height:190px;border-radius:0 0 90px 90px/0 0 60px 60px;
+ background:radial-gradient(ellipse at 50% 0%,rgba(74,222,128,.55),rgba(21,128,61,.25) 45%,rgba(15,23,42,.92) 78%);
+ border:3px solid rgba(125,211,252,.65);box-shadow:0 0 28px rgba(56,189,248,.45),inset 0 -18px 34px rgba(0,0,0,.55);
+ display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:26px 18px 34px;overflow:hidden}
+#cauldronPanel .cauldron:before{content:"";position:absolute;top:0;left:4%;right:4%;height:22px;border-radius:50%;
+ background:radial-gradient(ellipse,rgba(187,247,208,.95),rgba(34,197,94,.55) 60%,transparent 72%);filter:blur(1px)}
+#cauldronPanel .bubble{position:absolute;bottom:8px;border-radius:50%;background:rgba(187,247,208,.5);
+ animation:cauldronBubble 3.2s ease-in infinite}
+@keyframes cauldronBubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.9}100%{transform:translateY(-150px) scale(1.25);opacity:0}}
+#cauldronPanel .pot-atom{position:relative;z-index:2;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-weight:900;font-size:20px;color:#0f172a;border:2px solid rgba(255,255,255,.85);
+ box-shadow:0 0 18px rgba(125,211,252,.9),inset -8px -10px 16px rgba(0,0,0,.35),inset 7px 8px 14px rgba(255,255,255,.55);
+ animation:potFloat 2.4s ease-in-out infinite alternate}
+@keyframes potFloat{from{transform:translateY(-4px)}to{transform:translateY(6px)}}
+#cauldronPanel .pot-empty{position:relative;z-index:2;font-weight:800;opacity:.9;text-align:center}
+#cauldronPanel .ar-wrap{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#020617;
+ border:2px solid rgba(125,211,252,.6);box-shadow:0 0 24px rgba(56,189,248,.4)}
+#cauldronPanel .ar-wrap video{width:100%;max-height:460px;object-fit:cover;display:block;transform:scaleX(-1)}
+#cauldronPanel .ar-wrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cauldronPanel .voice-live{color:#dc2626;font-weight:900}
+#cauldronResult{margin-top:12px}
+</style>
+<section class="panel mode-panel" id="cauldronPanel">
+  <h2 id="cauldronTitle">🫧 القدر السحري — صوت ويد وكاميرا</h2>
+  <p id="cauldronDesc" style="margin:0 0 12px"></p>
+  <div class="grid">
+    <label><span id="cauldronElLbl"></span>
+      <select id="cauldronElement"></select></label>
+    <label><span id="cauldronModeLbl"></span>
+      <select id="cauldronMode">
+        <option value="pot"></option><option value="ar"></option><option value="both"></option>
+      </select></label>
+    <label><span id="cauldronVoiceLangLbl"></span>
+      <select id="cauldronVoiceLang">
+        <option value="ar-EG">العربية</option><option value="en-US">English</option>
+      </select></label>
+    <label><span id="cauldronSpeakLbl"></span>
+      <select id="cauldronSpeak"><option value="on"></option><option value="off"></option></select></label>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button type="button" id="cauldronAddBtn" class="primary"></button>
+    <button type="button" id="cauldronVoiceBtn"></button>
+    <button type="button" id="cauldronArBtn"></button>
+    <button type="button" id="cauldronMixBtn" class="primary"></button>
+    <button type="button" id="cauldronUndoBtn"></button>
+    <button type="button" id="cauldronClearBtn"></button>
+  </div>
+  <p class="disclaimer" id="cauldronStatus" aria-live="polite"></p>
+  <div class="cauldron" id="cauldronPot" aria-live="polite"></div>
+  <p id="cauldronFormula" style="font-weight:900;font-size:20px;margin:10px 0 0"></p>
+  <div class="result-box" id="cauldronResult" aria-live="polite"></div>
+  <div class="ar-wrap" id="cauldronArWrap" hidden>
+    <video id="cauldronVideo" playsinline muted autoplay></video>
+    <canvas id="cauldronArCanvas"></canvas>
+  </div>
+  <p class="disclaimer" id="cauldronNote"></p>
+</section>
+<script>
+"use strict";
+/* Voice + hand-AR + cauldron mixing. Concept adapted from
+   github.com/damiansire/web-ar-molecule-lab (MIT licence); implementation written for ABDEENOLOGY. */
+(function(){
+var pot=[],recognition=null,listening=false,arStream=null,hands=null,arRunning=false,pinchArmed=true,lastPinch=0;
+var COLORS={H:"#f8fafc",He:"#fbcfe8",Li:"#f472b6",Be:"#a3e635",B:"#fda4af",C:"#94a3b8",N:"#60a5fa",O:"#f87171",F:"#a3e635",Ne:"#fb923c",Na:"#c084fc",Mg:"#4ade80",Al:"#cbd5e1",Si:"#fbbf24",P:"#fb923c",S:"#fde047",Cl:"#4ade80",Ar:"#67e8f9",K:"#a78bfa",Ca:"#e2e8f0",Fe:"#fb923c",Cu:"#f59e0b",Zn:"#38bdf8",Br:"#f97316",I:"#c084fc",Au:"#facc15",Ag:"#e5e7eb",Pb:"#9ca3af",Hg:"#d1d5db"};
+function elName(sym){var i=PT_SYM.indexOf(sym);return i<0?sym:(lang==="ar"?PT_AR[i]:PT_EN[i]);}
+function status(msg){$("cauldronStatus").textContent=msg||"";}
+function speak(text){
+  if($("cauldronSpeak").value!=="on"||!("speechSynthesis" in window))return;
+  try{var u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-EG":"en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+}
+function counts(){var c={};pot.forEach(function(s){c[s]=(c[s]||0)+1;});return c;}
+function formulaText(){
+  var c=counts(),order=Object.keys(c).sort(function(a,b){
+    if(a==="C")return -1;if(b==="C")return 1;if(a==="H")return -1;if(b==="H")return 1;
+    return PT_SYM.indexOf(a)-PT_SYM.indexOf(b);});
+  return order.map(function(s){return s+(c[s]>1?c[s]:"");}).join("");
+}
+function renderPot(){
+  var box=$("cauldronPot");box.innerHTML="";
+  for(var i=0;i<14;i++){var b=document.createElement("span");b.className="bubble";
+    var sz=6+Math.random()*14;b.style.width=sz+"px";b.style.height=sz+"px";
+    b.style.left=(4+Math.random()*92)+"%";b.style.animationDelay=(Math.random()*3)+"s";box.appendChild(b);}
+  if(!pot.length){var e=document.createElement("div");e.className="pot-empty";
+    e.textContent=pick("القدر فارغ — نادِ ذرة بصوتك أو اخترها من القائمة وأضفها 🫧",
+      "The pot is empty — call an atom by voice or pick one from the dropdown 🫧");
+    box.appendChild(e);}
+  pot.forEach(function(sym,idx){
+    var d=document.createElement("div");d.className="pot-atom";d.textContent=sym;
+    d.title=elName(sym);d.style.background="radial-gradient(circle at 32% 28%,#fff,"+(COLORS[sym]||"#7dd3fc")+" 58%,#1e293b 130%)";
+    d.style.animationDelay=(idx%7)*0.18+"s";box.appendChild(d);});
+  $("cauldronFormula").textContent=pot.length?
+    pick("في القدر الآن: ","In the pot now: ")+formulaText()+
+    pick("  ("+pot.length+" ذرة)","  ("+pot.length+" atoms)"):"";
+}
+function addAtom(sym,n){
+  n=n||1;for(var i=0;i<n;i++)pot.push(sym);
+  renderPot();
+  var msg=pick("أضفت "+elName(sym)+" ("+sym+") × "+n+" إلى القدر ✨",
+               "Added "+elName(sym)+" ("+sym+") × "+n+" to the pot ✨");
+  status(msg);speak(msg);
+}
+function sameCounts(a,b){
+  var ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;
+  return ka.every(function(k){return a[k]===b[k];});
+}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function mix(){
+  var out=$("cauldronResult");
+  if(pot.length<2){out.textContent=pick("أضف ذرتين على الأقل ثم اخلط 🧪","Add at least two atoms, then mix 🧪");return;}
+  var c=counts(),found=null;
+  for(var i=0;i<MOLECULES.length;i++){if(MOLECULES[i].counts&&sameCounts(c,MOLECULES[i].counts)){found=MOLECULES[i];break;}}
+  var factor=1;
+  if(!found){
+    var g=0;Object.keys(c).forEach(function(k){g=gcd(g,c[k]);});
+    if(g>1){var red={};Object.keys(c).forEach(function(k){red[k]=c[k]/g;});
+      for(var j=0;j<MOLECULES.length;j++){if(MOLECULES[j].counts&&sameCounts(red,MOLECULES[j].counts)){found=MOLECULES[j];factor=g;break;}}}
+  }
+  if(found){
+    var name=lang==="ar"?found.ar:found.en;
+    var msg=pick("🎉 نجح الخلط! كوّنت "+name+" — "+found.formula+(factor>1?" (× "+factor+" جزيئات)":"")+". شاهده الآن في العارض ثلاثي الأبعاد بالأعلى.",
+                 "🎉 Mix succeeded! You made "+name+" — "+found.formula+(factor>1?" (× "+factor+" molecules)":"")+". See it now in the 3D viewer above.");
+    out.textContent=msg;status(msg);speak(msg);
+    setMolecule(found);
+    var stage=$("stageLayout");if(stage)stage.scrollIntoView({behavior:"smooth",block:"start"});
+  }else{
+    var f=formulaText();
+    var hint=pick("💨 لم يتكوّن جزيء معروف من "+f+" في مكتبة الـ200 جزيء. جرّب: ذرتا هيدروجين + أكسجين = ماء، أو كربون + أكسجينتان = ثاني أكسيد الكربون، أو صوديوم + كلور = ملح الطعام.",
+                  "💨 No known molecule in the 200-molecule library matches "+f+". Try: 2 hydrogen + oxygen = water, carbon + 2 oxygen = carbon dioxide, or sodium + chlorine = table salt.");
+    out.textContent=hint;status(hint);speak(hint);
+  }
+}
+/* ---------- Voice ---------- */
+var NUM_AR={"واحد":1,"واحدة":1,"اثنين":2,"اثنتين":2,"اتنين":2,"تنين":2,"ثلاثة":3,"تلاتة":3,"ثلاث":3,"أربعة":4,"اربعة":4,"أربع":4,"خمسة":5,"خمس":5,"ستة":6,"ست":6};
+var NUM_EN={one:1,two:2,three:3,four:4,five:5,six:6};
+function norm(s){return String(s).toLowerCase().replace(/[\u064B-\u0652]/g,"")
+  .replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/إ|أ|آ/g,"ا").replace(/^ال/,"").trim();}
+function parseVoice(text){
+  var t=norm(text);
+  if(/اخلط|خلط|mix|combine/.test(t)){mix();return;}
+  if(/امسح|فضي|افرغ|clear|empty/.test(t)){pot=[];renderPot();status(pick("أفرغت القدر","Pot emptied"));return;}
+  if(/احذف|شيل|remove|undo/.test(t)){pot.pop();renderPot();return;}
+  var foundAny=false;
+  PT_SYM.forEach(function(sym,i){
+    var names=[norm(PT_AR[i]),PT_EN[i].toLowerCase()];
+    if(sym==="O")names.push("اوكسجين","اكسجين");
+    if(sym==="H")names.push("هيدروجين");
+    names.forEach(function(nm){
+      var idx=t.indexOf(nm);if(idx<0)return;
+      var before=t.slice(Math.max(0,idx-18),idx),n=1;
+      Object.keys(NUM_AR).forEach(function(w){if(before.indexOf(norm(w))>=0)n=NUM_AR[w];});
+      Object.keys(NUM_EN).forEach(function(w){if(new RegExp("\\b"+w+"\\b").test(before))n=NUM_EN[w];});
+      var digit=before.match(/([2-6])\s*$/);if(digit)n=parseInt(digit[1],10);
+      addAtom(sym,n);foundAny=true;
+    });
+  });
+  if(!foundAny)status(pick("سمعت: «"+text+"» — لم أتعرف على عنصر. جرّب: «هيدروجين»، «أكسجين»، «اثنين هيدروجين»، ثم «اخلط».",
+    "Heard: \""+text+"\" — no element recognised. Try \"hydrogen\", \"two hydrogen\", \"oxygen\", then \"mix\"."));
+}
+function toggleVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){status(pick("التعرف على الصوت غير متاح في هذا المتصفح — جرّب Chrome على الهاتف، أو أضف الذرات من القائمة.",
+    "Speech recognition is not available in this browser — try Chrome on your phone, or add atoms from the dropdown."));return;}
+  if(listening&&recognition){recognition.stop();return;}
+  recognition=new SR();
+  recognition.lang=$("cauldronVoiceLang").value;
+  recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onstart=function(){listening=true;
+    $("cauldronVoiceBtn").innerHTML="<span class='voice-live'>●</span> "+pick("أستمع… قل اسم العنصر","Listening… say an element");
+    status(pick("🎙️ أستمع… قل مثلًا: «اثنين هيدروجين» ثم «أكسجين» ثم «اخلط»",
+                "🎙️ Listening… say e.g. \"two hydrogen\", then \"oxygen\", then \"mix\""));};
+  recognition.onresult=function(ev){
+    var text=ev.results[0][0].transcript;parseVoice(text);};
+  recognition.onerror=function(ev){
+    status(pick("تعذّر الاستماع ("+ev.error+") — تأكد من إذن الميكروفون وحاول مجددًا.",
+                "Listening failed ("+ev.error+") — check microphone permission and try again."));};
+  recognition.onend=function(){listening=false;refreshLabels();};
+  try{recognition.start();}catch(e){status(String(e&&e.message||e));}
+}
+/* ---------- Hand AR ---------- */
+function loadScript(src){return new Promise(function(res,rej){
+  var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function drawAtom(ctx,x,y,sym,scale){
+  var r=44*scale;
+  var g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.55,COLORS[sym]||"#7dd3fc");g.addColorStop(1,"rgba(15,23,42,.9)");
+  ctx.save();ctx.shadowColor="rgba(125,211,252,.95)";ctx.shadowBlur=28;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle="rgba(255,255,255,.9)";ctx.stroke();ctx.restore();
+  ctx.fillStyle="#0f172a";ctx.font="900 "+Math.round(r*.85)+"px system-ui,sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(sym,x,y+2);
+}
+async function toggleAr(){
+  if(arRunning){stopAr();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    status(pick("الكاميرا غير متاحة في هذا المتصفح/الجهاز — وضع القدر والصوت يعملان من دونها.",
+      "Camera is not available in this browser/device — pot and voice modes still work."));return;}
+  status(pick("جارٍ تشغيل الكاميرا وتتبع اليد… اسمح بإذن الكاميرا عند الطلب.",
+              "Starting camera and hand tracking… allow camera permission when asked."));
+  try{
+    arStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  }catch(e){
+    status(pick("لم أستطع فتح الكاميرا ("+(e&&e.name||e)+") — تأكد من الإذن، أو استخدم وضع القدر والصوت.",
+      "Could not open the camera ("+(e&&e.name||e)+") — check permission, or use pot and voice modes."));return;}
+  var video=$("cauldronVideo"),wrap=$("cauldronArWrap");
+  video.srcObject=arStream;wrap.hidden=false;
+  try{await video.play();}catch(e){}
+  arRunning=true;refreshLabels();
+  try{
+    if(!window.Hands)await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js");
+    hands=new Hands({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f;}});
+    hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+    hands.onResults(onHandResults);
+    status(pick("✋ ارفع يدك أمام الكاميرا — الذرة تظهر في راحة يدك. قرّب الإبهام من السبابة (قرصة) لإسقاطها في القدر.",
+                "✋ Hold your hand up — the atom appears in your palm. Pinch thumb and index finger to drop it into the pot."));
+    pumpFrames();
+  }catch(e){
+    status(pick("الكاميرا تعمل لكن تعذّر تحميل تتبع اليد (MediaPipe) — تحقق من الإنترنت. الذرة تظهر في منتصف الشاشة مؤقتًا.",
+      "Camera works but hand tracking (MediaPipe) failed to load — check internet. Atom shown at screen centre meanwhile."));
+    drawCentreAtom();
+  }
+}
+function drawCentreAtom(){
+  if(!arRunning)return;
+  var video=$("cauldronVideo"),canvas=$("cauldronArCanvas");
+  canvas.width=video.clientWidth||640;canvas.height=video.clientHeight||480;
+  drawAtom(canvas.getContext("2d"),canvas.width/2,canvas.height/2,$("cauldronElement").value,1);
+  setTimeout(drawCentreAtom,600);
+}
+async function pumpFrames(){
+  var video=$("cauldronVideo");
+  while(arRunning&&hands){
+    if(video.readyState>=2){try{await hands.send({image:video});}catch(e){break;}}
+    await new Promise(function(r){setTimeout(r,66);}); /* ~15 fps, light on Redmi 14C */
+  }
+}
+function onHandResults(results){
+  var video=$("cauldronVideo"),canvas=$("cauldronArCanvas"),ctx=canvas.getContext("2d");
+  canvas.width=video.clientWidth||640;canvas.height=video.clientHeight||480;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  var lm=results.multiHandLandmarks&&results.multiHandLandmarks[0];
+  if(!lm)return;
+  var palm=lm[9]; /* middle-finger MCP ≈ palm centre; mirror x to match mirrored video */
+  var x=(1-palm.x)*canvas.width,y=palm.y*canvas.height;
+  drawAtom(ctx,x,y,$("cauldronElement").value,1);
+  var thumb=lm[4],index=lm[8];
+  var d=Math.hypot(thumb.x-index.x,thumb.y-index.y);
+  var now=Date.now();
+  if(d<0.045&&pinchArmed&&now-lastPinch>900){
+    pinchArmed=false;lastPinch=now;
+    addAtom($("cauldronElement").value,1);
+  }else if(d>0.09){pinchArmed=true;}
+}
+function stopAr(){
+  arRunning=false;
+  if(arStream){arStream.getTracks().forEach(function(t){t.stop();});arStream=null;}
+  $("cauldronArWrap").hidden=true;refreshLabels();
+  status(pick("أوقفت الكاميرا.","Camera stopped."));
+}
+/* ---------- Labels / wiring ---------- */
+function refreshLabels(){
+  $("cauldronTitle").textContent=pick("🫧 القدر السحري — صوت ويد وكاميرا","🫧 Magic Cauldron — voice, hand & camera");
+  $("cauldronDesc").textContent=pick(
+    "نادِ الذرة بصوتك فتظهر، أو ارفع يدك أمام الكاميرا فتستقر الذرة في راحة يدك، ثم أسقط الذرات في القدر وقل «اخلط» لتكوين جزيء حقيقي من مكتبة الـ200 جزيء.",
+    "Call an atom by voice and it appears, or hold your hand to the camera and the atom rests in your palm. Drop atoms into the pot and say \"mix\" to form a real molecule from the 200-molecule library.");
+  $("cauldronElLbl").textContent=pick("العنصر","Element");
+  $("cauldronModeLbl").textContent=pick("الوضع","Mode");
+  var mode=$("cauldronMode");
+  mode.options[0].textContent=pick("القدر فقط","Pot only");
+  mode.options[1].textContent=pick("اليد والكاميرا (AR)","Hand & camera (AR)");
+  mode.options[2].textContent=pick("القدر + اليد والكاميرا","Pot + hand & camera");
+  $("cauldronVoiceLangLbl").textContent=pick("لغة الصوت","Voice language");
+  $("cauldronSpeakLbl").textContent=pick("النطق الصوتي للنتيجة","Speak the result");
+  var sp=$("cauldronSpeak");
+  sp.options[0].textContent=pick("مفعّل","On");sp.options[1].textContent=pick("صامت","Off");
+  $("cauldronAddBtn").textContent=pick("＋ أضف الذرة للقدر","＋ Add atom to pot");
+  if(!listening)$("cauldronVoiceBtn").textContent=pick("🎙️ نادِ ذرة بصوتك","🎙️ Call an atom by voice");
+  $("cauldronArBtn").textContent=arRunning?pick("⏹️ أوقف الكاميرا","⏹️ Stop camera")
+                                           :pick("✋ شغّل اليد والكاميرا","✋ Start hand & camera");
+  $("cauldronMixBtn").textContent=pick("🫧 اخلط!","🫧 Mix!");
+  $("cauldronUndoBtn").textContent=pick("↩️ احذف آخر ذرة","↩️ Remove last atom");
+  $("cauldronClearBtn").textContent=pick("🗑️ أفرغ القدر","🗑️ Empty pot");
+  $("cauldronNote").textContent=pick(
+    "الصوت يحتاج إذن ميكروفون (يعمل أفضل في Chrome)، والكاميرا تحتاج إذن كاميرا وإنترنت لتحميل تتبع اليد. الفكرة مقتبسة من مشروع web-ar-molecule-lab مفتوح المصدر (MIT).",
+    "Voice needs microphone permission (best in Chrome); camera needs camera permission and internet to load hand tracking. Concept adapted from the open-source web-ar-molecule-lab project (MIT).");
+  var sel=$("cauldronElement"),cur=sel.value||"H";sel.innerHTML="";
+  PT_SYM.forEach(function(sym,i){
+    var o=document.createElement("option");o.value=sym;
+    o.textContent=sym+" — "+(lang==="ar"?PT_AR[i]:PT_EN[i])+" ("+(i+1)+")";
+    sel.appendChild(o);});
+  sel.value=cur;
+  renderPot();
+}
+$("cauldronAddBtn").addEventListener("click",function(){addAtom($("cauldronElement").value,1);});
+$("cauldronVoiceBtn").addEventListener("click",toggleVoice);
+$("cauldronArBtn").addEventListener("click",toggleAr);
+$("cauldronMixBtn").addEventListener("click",mix);
+$("cauldronUndoBtn").addEventListener("click",function(){pot.pop();renderPot();});
+$("cauldronClearBtn").addEventListener("click",function(){pot=[];$("cauldronResult").textContent="";renderPot();});
+$("cauldronMode").addEventListener("change",function(){
+  if(this.value==="pot"&&arRunning)stopAr();
+  if(this.value!=="pot"&&!arRunning)toggleAr();
+});
+var _applyLangCauldron=applyLang;
+applyLang=function(){_applyLangCauldron();refreshLabels();};
+refreshLabels();
+window.MoleculeLab.cauldron={add:addAtom,mix:mix,pot:function(){return pot.slice();},
+  clear:function(){pot=[];renderPot();}};
+})();
+</script>
+
+<!-- Lewis + VSEPR -->
   <section class="panel mode-panel" id="lewisPanel">
     <h2 id="lewisTitle"></h2>
     <div class="lewis-grid">
