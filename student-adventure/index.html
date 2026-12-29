@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مغامرة الطلاب | Student Adventure</title>
-<meta name="description" content="حوّل صور طلابك إلى أبطال كرتونيين في مغامرة عن درسك بالذكاء الاصطناعي Gemini">
+<meta name="description" content="حوّل صور طلابك إلى أبطال كرتونيين في مغامرة عن درسك بالذكاء الاصطناعي (Gemini / OpenRouter / Groq / Grok / Qwen / OpenAI / Anthropic)">
 <style>
 :root{--bg:#0f1226;--card:#1b1f3d;--card2:#232850;--txt:#f4f5ff;--mut:#b9bde0;--acc:#ffb020;--acc2:#22c7a9;--bad:#ff6b81;--rad:16px}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#0f1226,#1a1040 60%,#0b2a3a);color:var(--txt);min-height:100vh}
@@ -54,33 +54,55 @@ progress{width:100%;height:16px}
 </head>
 <body>
 <header>
-<h1>🎬 <span data-i="title">مغامرة الطلاب</span> <span class="v">v1.0 Cloudflare</span></h1>
-<p class="sub" data-i="subtitle">ارفع صور طلابك، واكتب عنوان الدرس، ودع Gemini يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.</p>
+<h1>🎬 <span data-i="title">مغامرة الطلاب</span> <span class="v">v1.2 Multi-AI + Images</span></h1>
+<p class="sub" data-i="subtitle">ارفع صور طلابك، واكتب عنوان الدرس، ودع الذكاء الاصطناعي يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.</p>
 </header>
 <main>
 <section class="card noprint">
-<h2>⚙️ <span data-i="settings">الإعدادات و Gemini</span></h2>
+<h2>⚙️ <span data-i="settings">الإعدادات ومفاتيح الذكاء الاصطناعي</span></h2>
 <div class="grid">
 <div><label data-i="lang">لغة العرض والمغامرة</label><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
-<div><label>Gemini API Key</label><input type="password" id="apiKey" autocomplete="off" placeholder="AIza..."></div>
-<div><label data-i="imgModel">موديل توليد الصور</label><select id="imgModel">
-<option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option>
-<option value="gemini-3-pro-image-preview">gemini-3-pro-image-preview</option>
-<option value="gemini-2.0-flash-preview-image-generation">gemini-2.0-flash-preview-image-generation</option>
+<div><label data-i="provider">مزود الذكاء الاصطناعي (كتابة القصة)</label><select id="provider">
+<option value="gemini">Gemini (Google) — نص + صور</option>
+<option value="openrouter">OpenRouter — نص + صور</option>
+<option value="groq">Groq — نص</option>
+<option value="grok">Grok (xAI) — نص + صور Imagine</option>
+<option value="qwen">Qwen (Alibaba) — نص</option>
+<option value="openai">OpenAI — نص + صور</option>
+<option value="anthropic">Anthropic (Claude) — نص</option>
+<option value="custom">مخصص OpenAI-compatible / Custom</option>
 </select></div>
-<div><label data-i="txtModel">موديل كتابة القصة</label><select id="txtModel">
-<option value="gemini-2.5-flash">gemini-2.5-flash</option>
-<option value="gemini-2.5-pro">gemini-2.5-pro</option>
-<option value="gemini-2.0-flash">gemini-2.0-flash</option>
+<div><label id="apiKeyLabel">API Key</label><input type="password" id="apiKey" autocomplete="off" placeholder="AIza..."></div>
+<div id="baseUrlWrap" hidden><label data-i="baseUrl">رابط الأساس Base URL</label><input type="text" id="baseUrl" placeholder="https://api.example.com/v1"></div>
+<div><label data-i="txtModel">موديل كتابة القصة</label><select id="txtModel"></select></div>
+<div><label data-i="customModel">موديل مخصص (اختياري — يتجاوز القائمة)</label><input type="text" id="customModel" placeholder="model-name"></div>
+<div><label data-i="imgProvider">مزود تحويل الصور</label><select id="imgProvider">
+<option value="auto">تلقائي / Auto</option>
+<option value="gemini">Gemini</option>
+<option value="openrouter">OpenRouter — نص + صور</option>
+<option value="openai">OpenAI — نص + صور</option>
+<option value="none">بدون تحويل — الصور الأصلية</option>
 </select></div>
+<div><label data-i="imgModel">موديل توليد الصور</label><select id="imgModel"></select></div>
+<div><label data-i="customImgModel">موديل صور مخصص (اختياري)</label><input type="text" id="customImgModel" placeholder="image-model-name"></div>
+<div><label id="imgKeyLabel">Image Provider API Key</label><input type="password" id="imgApiKey" autocomplete="off" placeholder="..."></div>
 </div>
 <div class="row">
+<button class="alt" id="showKey" type="button">👁️ <span data-i="showKey">إظهار/إخفاء</span></button>
 <button class="alt" id="saveKey" data-i="saveKey">حفظ المفتاح على الجهاز</button>
 <button class="alt" id="testKey" data-i="testKey">اختبار الاتصال</button>
-<button class="alt" id="delKey" data-i="delKey">حذف المفتاح</button>
+<button class="alt" id="delKey" data-i="delKey">حذف مفتاح هذا المزود</button>
 <span id="keyStatus" class="note"></span>
 </div>
-<p class="note" data-i="keyNote">المفتاح يُحفظ في متصفح هذا الجهاز فقط، ويُرسل في ترويسة الطلب إلى Google مباشرة، ولا يُضمَّن في التطبيق أبدًا. من دون مفتاح يعمل وضع تجريبي محلي بقصة قالبية وصور الطلاب الأصلية.</p>
+<p class="note" data-i="keyNote">المفاتيح تُحفظ في متصفح هذا الجهاز فقط (localStorage)، وتُرسل في ترويسة الطلب إلى مزودها مباشرة، ولا تُضمَّن في التطبيق أبدًا. كتابة القصة تعمل بأي مزود تختاره. تحويل صور الطلاب يعمل بـ Gemini (الأفضل لحفظ الشبه) أو OpenRouter/OpenAI؛ باقي المزودين للنص فقط وتبقى الصور الأصلية إن لم يوجد مفتاح صور. من دون أي مفتاح يعمل وضع تجريبي محلي.</p>
+<div class="row">
+<button class="alt" id="showImgKey" type="button">👁️ <span data-i="showKey">إظهار/إخفاء</span></button>
+<button class="alt" id="saveImgKey" data-i="saveImgKey">حفظ مفتاح الصور</button>
+<button class="alt" id="testImgKey" data-i="testImgKey">اختبار مفتاح الصور</button>
+<button class="alt" id="delImgKey" data-i="delImgKey">حذف مفتاح الصور</button>
+<span id="imgKeyStatus" class="note"></span>
+</div>
+<p class="note" id="providerNote"></p>
 </section>
 
 <section class="card noprint">
@@ -109,7 +131,7 @@ progress{width:100%;height:16px}
 <div><label data-i="grade">الصف الدراسي</label><select id="grade"></select></div>
 <div><label data-i="advType">نوع المغامرة</label><select id="advType"></select></div>
 <div><label data-i="difficulty">صعوبة الأسئلة</label><select id="difficulty"></select></div>
-<div><label data-i="pageImages">صور صفحات مولّدة بـ Gemini</label><select id="pageImages"><option value="no">لا — أبطال فقط</option><option value="yes">نعم — صورة لكل صفحة</option></select></div>
+<div><label data-i="pageImages">صور صفحات مولّدة بالذكاء الاصطناعي</label><select id="pageImages"><option value="no">لا — أبطال فقط</option><option value="yes">نعم — صورة لكل صفحة</option></select></div>
 </div>
 <div style="margin-top:12px"><label data-i="lessonInfo">معلومات عن الدرس (أهداف، مفاهيم، أمثلة)</label>
 <textarea id="lessonInfo" placeholder="التبخر، التكاثف، الهطول، التجميع..."></textarea></div>
@@ -145,8 +167,8 @@ progress{width:100%;height:16px}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("sa_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sa_"+k,JSON.stringify(v))}catch(e){alert("Storage full / امتلأت مساحة التخزين المحلية")}}};
 const I={
-ar:{title:"مغامرة الطلاب",subtitle:"ارفع صور طلابك، واكتب عنوان الدرس، ودع Gemini يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.",settings:"الإعدادات و Gemini",lang:"لغة العرض والمغامرة",imgModel:"موديل توليد الصور",txtModel:"موديل كتابة القصة",saveKey:"حفظ المفتاح على الجهاز",testKey:"اختبار الاتصال",delKey:"حذف المفتاح",keyNote:"المفتاح يُحفظ في متصفح هذا الجهاز فقط، ويُرسل في ترويسة الطلب إلى Google مباشرة، ولا يُضمَّن في التطبيق أبدًا. من دون مفتاح يعمل وضع تجريبي محلي بقصة قالبية وصور الطلاب الأصلية.",students:"الطلاب الأبطال",className:"الفصل المحفوظ",newClass:"فصل جديد",addClass:"إضافة فصل",upload:"رفع صور الطلاب (أكثر من ١٠)",lesson:"الدرس والمغامرة",lessonTitle:"عنوان الدرس",subject:"المادة",unit:"الوحدة",pages:"عدد الصفحات",style:"نمط الرسم",grade:"الصف الدراسي",advType:"نوع المغامرة",difficulty:"صعوبة الأسئلة",pageImages:"صور صفحات مولّدة بـ Gemini",lessonInfo:"معلومات عن الدرس (أهداف، مفاهيم، أمثلة)",generate:"اصنع المغامرة",video:"فيديو + قراءة",cards:"بطاقات الأبطال",share:"رابط قراءة فقط",answers:"إجابات المعلم",library:"مكتبة المغامرات",localNote:"كل البيانات (الفصول، الصور، المغامرات) محفوظة محليًا في متصفح هذا الجهاز (localStorage) ولا تُرفع لأي خادم. صُمم بواسطة أحمد عابدين — Designed by Ahmed Abdeen.",hero:"بطل",needStudents:"ارفع صورة طالب واحد على الأقل",needTitle:"اكتب عنوان الدرس",working:"جاري العمل...",done:"تمت المغامرة ✅",demo:"وضع تجريبي محلي (بدون مفتاح Gemini)",keySaved:"المفتاح محفوظ على الجهاز",keyDeleted:"حُذف المفتاح",testing:"جاري الاختبار...",testOk:"الاتصال بـ Gemini يعمل ✅",page:"صفحة",question:"سؤال التحدي",read:"اقرأ الصفحة",regen:"إعادة توليد الصفحة",objectives:"الأهداف التعليمية",villain:"شخصية التحدي",score:"النقاط",stars:"نجوم",correct:"إجابة صحيحة! ⭐",wrong:"حاول مرة أخرى",open:"فتح",del:"حذف",studentsN:"طالب",copied:"نُسخ الرابط ✅",answer:"الإجابة"},
-en:{title:"Student Adventure",subtitle:"Upload your students' photos, enter the lesson title, and let Gemini turn them into cartoon heroes in an educational adventure with the page count you choose. Your data stays on your device.",settings:"Settings & Gemini",lang:"Display & adventure language",imgModel:"Image generation model",txtModel:"Story writing model",saveKey:"Save key on device",testKey:"Test connection",delKey:"Delete key",keyNote:"The key is stored only in this device's browser and sent in the request header directly to Google; it is never embedded in the app. Without a key, a local demo mode runs with a template story and the original photos.",students:"Student Heroes",className:"Saved class",newClass:"New class",addClass:"Add class",upload:"Upload student photos (10+)",lesson:"Lesson & Adventure",lessonTitle:"Lesson title",subject:"Subject",unit:"Unit",pages:"Number of pages",style:"Art style",grade:"Grade level",advType:"Adventure type",difficulty:"Question difficulty",pageImages:"Gemini page illustrations",lessonInfo:"Lesson information (objectives, concepts, examples)",generate:"Create the adventure",video:"Video + read-aloud",cards:"Hero cards",share:"Read-only link",answers:"Teacher answers",library:"Adventure library",localNote:"All data (classes, photos, adventures) is stored locally in this device's browser (localStorage) and never uploaded to a server. Designed by Ahmed Abdeen.",hero:"Hero",needStudents:"Upload at least one student photo",needTitle:"Enter the lesson title",working:"Working...",done:"Adventure ready ✅",demo:"Local demo mode (no Gemini key)",keySaved:"Key saved on device",keyDeleted:"Key deleted",testing:"Testing...",testOk:"Gemini connection works ✅",page:"Page",question:"Challenge question",read:"Read page",regen:"Regenerate page",objectives:"Learning objectives",villain:"Villain / Challenge",score:"Score",stars:"stars",correct:"Correct! ⭐",wrong:"Try again",open:"Open",del:"Delete",studentsN:"students",copied:"Link copied ✅",answer:"Answer"}};
+ar:{title:"مغامرة الطلاب",subtitle:"ارفع صور طلابك، واكتب عنوان الدرس، ودع الذكاء الاصطناعي يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.",settings:"الإعدادات ومفاتيح الذكاء الاصطناعي",provider:"مزود الذكاء الاصطناعي (كتابة القصة)",baseUrl:"رابط الأساس Base URL",customModel:"موديل مخصص (اختياري — يتجاوز القائمة)",customImgModel:"موديل صور مخصص (اختياري)",imgProvider:"مزود تحويل الصور",showKey:"إظهار/إخفاء",saveImgKey:"حفظ مفتاح الصور",testImgKey:"اختبار مفتاح الصور",delImgKey:"حذف مفتاح الصور",lang:"لغة العرض والمغامرة",imgModel:"موديل توليد الصور",txtModel:"موديل كتابة القصة",saveKey:"حفظ المفتاح على الجهاز",testKey:"اختبار الاتصال",delKey:"حذف مفتاح هذا المزود",keyNote:"المفاتيح تُحفظ في متصفح هذا الجهاز فقط (localStorage)، وتُرسل في ترويسة الطلب إلى مزودها مباشرة، ولا تُضمَّن في التطبيق أبدًا. كتابة القصة تعمل بأي مزود تختاره. تحويل صور الطلاب يعمل بـ Gemini (الأفضل لحفظ الشبه) أو OpenRouter/OpenAI؛ باقي المزودين للنص فقط وتبقى الصور الأصلية إن لم يوجد مفتاح صور. من دون أي مفتاح يعمل وضع تجريبي محلي.",students:"الطلاب الأبطال",className:"الفصل المحفوظ",newClass:"فصل جديد",addClass:"إضافة فصل",upload:"رفع صور الطلاب (أكثر من ١٠)",lesson:"الدرس والمغامرة",lessonTitle:"عنوان الدرس",subject:"المادة",unit:"الوحدة",pages:"عدد الصفحات",style:"نمط الرسم",grade:"الصف الدراسي",advType:"نوع المغامرة",difficulty:"صعوبة الأسئلة",pageImages:"صور صفحات مولّدة بالذكاء الاصطناعي",lessonInfo:"معلومات عن الدرس (أهداف، مفاهيم، أمثلة)",generate:"اصنع المغامرة",video:"فيديو + قراءة",cards:"بطاقات الأبطال",share:"رابط قراءة فقط",answers:"إجابات المعلم",library:"مكتبة المغامرات",localNote:"كل البيانات (الفصول، الصور، المغامرات) محفوظة محليًا في متصفح هذا الجهاز (localStorage) ولا تُرفع لأي خادم. صُمم بواسطة أحمد عابدين — Designed by Ahmed Abdeen.",hero:"بطل",needStudents:"ارفع صورة طالب واحد على الأقل",needTitle:"اكتب عنوان الدرس",working:"جاري العمل...",done:"تمت المغامرة ✅",demo:"وضع تجريبي محلي (بدون مفتاح)",keySaved:"المفتاح محفوظ على الجهاز",keyDeleted:"حُذف المفتاح",testing:"جاري الاختبار...",testOk:"الاتصال يعمل ✅",page:"صفحة",question:"سؤال التحدي",read:"اقرأ الصفحة",regen:"إعادة توليد الصفحة",objectives:"الأهداف التعليمية",villain:"شخصية التحدي",score:"النقاط",stars:"نجوم",correct:"إجابة صحيحة! ⭐",wrong:"حاول مرة أخرى",open:"فتح",del:"حذف",studentsN:"طالب",copied:"نُسخ الرابط ✅",answer:"الإجابة"},
+en:{title:"Student Adventure",subtitle:"Upload your students' photos, enter the lesson title, and let AI turn them into cartoon heroes in an educational adventure with the page count you choose. Your data stays on your device.",settings:"Settings & AI API Keys",provider:"AI provider (story writing)",baseUrl:"Base URL",customModel:"Custom model (optional — overrides list)",customImgModel:"Custom image model (optional)",imgProvider:"Photo transformation provider",showKey:"Show/Hide",saveImgKey:"Save image key",testImgKey:"Test image key",delImgKey:"Delete image key",lang:"Display & adventure language",imgModel:"Image generation model",txtModel:"Story writing model",saveKey:"Save key on device",testKey:"Test connection",delKey:"Delete this provider key",keyNote:"Keys are stored only in this device browser (localStorage) and sent in the request header directly to their provider; never embedded in the app. Story writing works with any provider you pick. Photo transformation works with Gemini (best identity lock), OpenRouter or OpenAI; other providers are text-only and original photos stay if no image key. Without any key, a local demo mode runs.",students:"Student Heroes",className:"Saved class",newClass:"New class",addClass:"Add class",upload:"Upload student photos (10+)",lesson:"Lesson & Adventure",lessonTitle:"Lesson title",subject:"Subject",unit:"Unit",pages:"Number of pages",style:"Art style",grade:"Grade level",advType:"Adventure type",difficulty:"Question difficulty",pageImages:"AI page illustrations",lessonInfo:"Lesson information (objectives, concepts, examples)",generate:"Create the adventure",video:"Video + read-aloud",cards:"Hero cards",share:"Read-only link",answers:"Teacher answers",library:"Adventure library",localNote:"All data (classes, photos, adventures) is stored locally in this device's browser (localStorage) and never uploaded to a server. Designed by Ahmed Abdeen.",hero:"Hero",needStudents:"Upload at least one student photo",needTitle:"Enter the lesson title",working:"Working...",done:"Adventure ready ✅",demo:"Local demo mode (no key)",keySaved:"Key saved on device",keyDeleted:"Key deleted",testing:"Testing...",testOk:"Connection works ✅",page:"Page",question:"Challenge question",read:"Read page",regen:"Regenerate page",objectives:"Learning objectives",villain:"Villain / Challenge",score:"Score",stars:"stars",correct:"Correct! ⭐",wrong:"Try again",open:"Open",del:"Delete",studentsN:"students",copied:"Link copied ✅",answer:"Answer"}};
 const OPTS={
 style:[["pixar","بيكسار ثلاثي الأبعاد","Pixar 3D"],["anime","أنمي","Anime"],["comics","كوميكس","Comics"],["watercolor","ألوان مائية","Watercolor"],["clay","صلصال","Claymation"],["pixel","بكسل آرت","Pixel art"]],
 grade:[["g1","الصف 1","Grade 1"],["g2","الصف 2","Grade 2"],["g3","الصف 3","Grade 3"],["g4","الصف 4","Grade 4"],["g5","الصف 5","Grade 5"],["g6","الصف 6","Grade 6"],["g7","الصف 7","Grade 7"],["g8","الصف 8","Grade 8"],["g9","الصف 9","Grade 9"],["g10","الصف 10","Grade 10"],["g11","الصف 11","Grade 11"],["g12","الصف 12","Grade 12"]],
@@ -171,7 +193,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function fillOpts(){for(const id in OPTS){const sel=$(id),v=sel.value;sel.innerHTML=OPTS[id].map(o=>`<option value="${o[0]}">${esc(lang==="ar"?o[1]:o[2])}</option>`).join("");if(v)sel.value=v}
 $("pageImages").innerHTML=lang==="ar"?'<option value="no">لا — أبطال فقط</option><option value="yes">نعم — صورة لكل صفحة</option>':'<option value="no">No — heroes only</option><option value="yes">Yes — one image per page</option>';}
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));fillOpts();renderClasses();renderStudents();renderLibrary();if(current)renderAdventure();}
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));fillOpts();refreshProviderUI();renderClasses();renderStudents();renderLibrary();if(current)renderAdventure();}
 function renderClasses(){$("classSel").innerHTML=classes.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.students.length})</option>`).join("");$("classSel").value=curClass;}
 function students(){return classes[curClass].students}
 function renderStudents(){const s=students();$("stuCount").textContent=s.length+" "+t("studentsN");
@@ -190,24 +212,138 @@ $("addClass").onclick=()=>{const n=$("newClass").value.trim();if(!n)return;class
 $("uploadBtn").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=async e=>{for(const f of e.target.files){const photo=await shrink(f);students().push({name:"",photo,hero:null});}e.target.value="";saveClasses();renderStudents();renderClasses();};
 function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.85));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file);});}
-function key(){return $("apiKey").value.trim()||store.get("geminiKey","")}
-$("apiKey").value=store.get("geminiKey","");
-$("saveKey").onclick=()=>{store.set("geminiKey",$("apiKey").value.trim());$("keyStatus").textContent=t("keySaved");};
-$("delKey").onclick=()=>{store.set("geminiKey","");$("apiKey").value="";$("keyStatus").textContent=t("keyDeleted");};
-async function gemini(model,parts,json){const k=key();if(!k)throw new Error("NO_KEY");
+const PROVIDERS={
+gemini:{label:"Gemini (Google)",ph:"AIza...",base:"https://generativelanguage.googleapis.com/v1beta",txt:["gemini-2.5-flash","gemini-2.5-pro","gemini-2.0-flash"],img:["gemini-2.5-flash-image","gemini-3-pro-image-preview","gemini-2.0-flash-preview-image-generation"]},
+openrouter:{label:"OpenRouter",ph:"sk-or-...",base:"https://openrouter.ai/api/v1",txt:["google/gemini-2.5-flash","openai/gpt-4o-mini","anthropic/claude-sonnet-4.5","meta-llama/llama-3.3-70b-instruct"],img:["google/gemini-2.5-flash-image"]},
+groq:{label:"Groq",ph:"gsk_...",base:"https://api.groq.com/openai/v1",txt:["llama-3.3-70b-versatile","llama-3.1-8b-instant","openai/gpt-oss-120b"],img:[]},
+grok:{label:"Grok (xAI)",ph:"xai-...",base:"https://api.x.ai/v1",txt:["grok-4.5","grok-4.6","grok-4-fast"],img:["grok-imagine-image","grok-2-image-1212"]},
+qwen:{label:"Qwen (Alibaba)",ph:"sk-...",base:"https://dashscope-intl.aliyuncs.com/compatible-mode/v1",txt:["qwen-plus","qwen-max","qwen-turbo"],img:[]},
+openai:{label:"OpenAI",ph:"sk-...",base:"https://api.openai.com/v1",txt:["gpt-4o-mini","gpt-4o","gpt-4.1-mini"],img:["gpt-image-1"]},
+anthropic:{label:"Anthropic (Claude)",ph:"sk-ant-...",base:"https://api.anthropic.com/v1",txt:["claude-sonnet-4-5","claude-haiku-4-5","claude-opus-4-5"],img:[]},
+custom:{label:"Custom OpenAI-compatible",ph:"sk-...",base:"",txt:[],img:[]},
+stability:{label:"Stability AI",ph:"sk-...",base:"https://api.stability.ai",txt:[],img:["core","ultra","sd3.5-large"]},
+fal:{label:"fal.ai",ph:"fal key id:secret",base:"https://fal.run",txt:[],img:["fal-ai/flux-pro/kontext","fal-ai/flux/dev/image-to-image","fal-ai/flux/schnell"]},
+replicate:{label:"Replicate",ph:"r8_...",base:"https://api.replicate.com/v1",txt:[],img:["black-forest-labs/flux-kontext-pro","black-forest-labs/flux-schnell","black-forest-labs/flux-dev"]},
+together:{label:"Together AI",ph:"...",base:"https://api.together.xyz/v1",txt:[],img:["black-forest-labs/FLUX.1-schnell-Free","black-forest-labs/FLUX.1-dev","black-forest-labs/FLUX.1-pro"]}};
+let provider=store.get("provider","gemini"); if(!PROVIDERS[provider])provider="gemini";
+let keys=store.get("keys",{});
+if(!keys.gemini&&store.get("geminiKey",""))keys.gemini=store.get("geminiKey","");
+function pKey(p){return (p===provider?$("apiKey").value.trim():"")||(p===imgProviderName()?$("imgApiKey").value.trim():"")||keys[p]||""}
+function key(){return pKey(provider)}
+function txtModelName(){return $("customModel").value.trim()||$("txtModel").value}
+function imgModelName(){return $("customImgModel").value.trim()||$("imgModel").value}
+function baseUrl(){return provider==="custom"?$("baseUrl").value.trim().replace(/\/+$/,""):PROVIDERS[provider].base}
+function fillModels(){const P=PROVIDERS[provider];
+$("txtModel").innerHTML=(P.txt.length?P.txt:[""]).map(m=>`<option value="${esc(m)}">${esc(m||"— custom model below —")}</option>`).join("");
+const saved=store.get("models",{})[provider]; if(saved&&P.txt.includes(saved))$("txtModel").value=saved;
+$("customModel").value=store.get("customModels",{})[provider]||"";
+const ip=imgProviderName(); const imgList=(PROVIDERS[ip]&&PROVIDERS[ip].img.length)?PROVIDERS[ip].img:PROVIDERS.gemini.img;
+$("imgModel").innerHTML=imgList.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+$("customImgModel").value=store.get("customImgModels",{})[ip]||"";
+$("imgKeyLabel").textContent=(PROVIDERS[ip]?PROVIDERS[ip].label:ip)+" API Key (صور / Images)";
+$("imgApiKey").placeholder=PROVIDERS[ip]?PROVIDERS[ip].ph:"...";
+if(document.activeElement!==$("imgApiKey"))$("imgApiKey").value=keys[ip]||"";}
+function imgProviderName(){const v=$("imgProvider").value;
+if(v!=="auto")return v;
+if(pKey("gemini"))return "gemini";
+if(provider==="openrouter"&&pKey("openrouter"))return "openrouter";
+if(provider==="openai"&&pKey("openai"))return "openai";
+return "none";}
+function refreshProviderUI(){$("provider").value=provider;const P=PROVIDERS[provider];
+$("apiKeyLabel").textContent=P.label+" API Key";$("apiKey").placeholder=P.ph;$("apiKey").value=keys[provider]||"";
+$("baseUrlWrap").hidden=provider!=="custom";$("baseUrl").value=store.get("baseUrl","");
+$("imgProvider").value=store.get("imgProvider","auto");fillModels();
+const notes={groq:"Groq للنص فقط — الصور بـ Gemini/OpenRouter/OpenAI أو الأصلية.",grok:"Grok (xAI) للنص هنا — الصور بـ Gemini/OpenRouter/OpenAI أو الأصلية.",qwen:"Qwen للنص هنا — الصور بـ Gemini/OpenRouter/OpenAI أو الأصلية.",anthropic:"Anthropic للنص فقط، وقد يمنع المتصفح الاتصال المباشر (CORS) — ستظهر رسالة واضحة إن حدث.",custom:"أدخل Base URL متوافقًا مع OpenAI مثل https://api.example.com/v1 واسم الموديل في خانة الموديل المخصص."};
+const notesEn={groq:"Groq is text-only here — images via Gemini/OpenRouter/OpenAI or originals.",grok:"Grok (xAI) is text-only here — images via Gemini/OpenRouter/OpenAI or originals.",qwen:"Qwen is text-only here — images via Gemini/OpenRouter/OpenAI or originals.",anthropic:"Anthropic is text-only; the browser may block direct calls (CORS) — a clear error will show if so.",custom:"Enter an OpenAI-compatible Base URL like https://api.example.com/v1 and the model name in the custom model field."};
+$("providerNote").textContent=(lang==="ar"?notes:notesEn)[provider]||"";}
+$("provider").onchange=e=>{keys[provider]=$("apiKey").value.trim();provider=e.target.value;store.set("provider",provider);store.set("keys",keys);refreshProviderUI();$("keyStatus").textContent="";};
+$("imgProvider").onchange=e=>{store.set("imgProvider",e.target.value);fillModels();};
+$("showKey").onclick=()=>{$("apiKey").type=$("apiKey").type==="password"?"text":"password";};
+$("saveKey").onclick=()=>{keys[provider]=$("apiKey").value.trim();store.set("keys",keys);
+if(provider==="gemini")store.set("geminiKey",keys.gemini);
+store.set("baseUrl",$("baseUrl").value.trim());
+const m=store.get("models",{});m[provider]=$("txtModel").value;store.set("models",m);
+const cm=store.get("customModels",{});cm[provider]=$("customModel").value.trim();store.set("customModels",cm);
+const cim=store.get("customImgModels",{});cim[imgProviderName()]=$("customImgModel").value.trim();store.set("customImgModels",cim);
+$("keyStatus").textContent=t("keySaved")+" ("+PROVIDERS[provider].label+")";};
+$("delKey").onclick=()=>{keys[provider]="";store.set("keys",keys);if(provider==="gemini")store.set("geminiKey","");$("apiKey").value="";$("keyStatus").textContent=t("keyDeleted")+" ("+PROVIDERS[provider].label+")";};
+$("showImgKey").onclick=()=>{$("imgApiKey").type=$("imgApiKey").type==="password"?"text":"password";};
+$("saveImgKey").onclick=()=>{const ip=imgProviderName();keys[ip]=$("imgApiKey").value.trim();store.set("keys",keys);
+const cim=store.get("customImgModels",{});cim[ip]=$("customImgModel").value.trim();store.set("customImgModels",cim);
+$("imgKeyStatus").textContent=t("keySaved")+" ("+(PROVIDERS[ip]?PROVIDERS[ip].label:ip)+")";};
+$("delImgKey").onclick=()=>{const ip=imgProviderName();keys[ip]="";store.set("keys",keys);$("imgApiKey").value="";$("imgKeyStatus").textContent=t("keyDeleted");};
+$("testImgKey").onclick=async()=>{const ip=imgProviderName();$("imgKeyStatus").textContent=t("testing");
+try{await testImageKey(ip);$("imgKeyStatus").innerHTML='<span class="ok">'+t("testOk")+" "+esc(PROVIDERS[ip].label)+"</span>";}
+catch(e){$("imgKeyStatus").innerHTML='<span class="err">'+esc(PROVIDERS[ip]?PROVIDERS[ip].label:ip)+": "+esc(e.message)+"</span>";}};
+async function testImageKey(ip){const k=pKey(ip);if(!k)throw new Error("NO_KEY — أدخل المفتاح أولًا");
+const checks={gemini:["https://generativelanguage.googleapis.com/v1beta/models",{"x-goog-api-key":k}],
+openrouter:["https://openrouter.ai/api/v1/auth/key",{"Authorization":"Bearer "+k}],
+openai:["https://api.openai.com/v1/models",{"Authorization":"Bearer "+k}],
+grok:["https://api.x.ai/v1/models",{"Authorization":"Bearer "+k}],
+stability:["https://api.stability.ai/v1/user/account",{"Authorization":"Bearer "+k}],
+together:["https://api.together.xyz/v1/models",{"Authorization":"Bearer "+k}],
+replicate:["https://api.replicate.com/v1/account",{"Authorization":"Bearer "+k}]};
+if(ip==="fal"){const r=await fetch("https://fal.run/fal-ai/flux/schnell",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Key "+k},body:JSON.stringify({prompt:"test",num_images:1})}).catch(e=>{throw new Error("fal network/CORS: "+e.message)});
+if(r.status===401||r.status===403)throw new Error("fal auth error HTTP "+r.status);return;}
+const c=checks[ip];if(!c)throw new Error("اختر مزود صور أولًا / pick an image provider");
+let r;try{r=await fetch(c[0],{headers:c[1]});}catch(e){throw new Error("Network/CORS error: "+e.message)}
+if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(((d.error&&(d.error.message||d.error.code))||d.message||("HTTP "+r.status))+"");}}
+async function gemini(model,parts,json,k){k=k||pKey("gemini");if(!k)throw new Error("NO_KEY");
 const body={contents:[{parts}]};if(json)body.generationConfig={responseMimeType:"application/json",temperature:0.8};
 const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)});
 const data=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error((data.error&&data.error.message)||("HTTP "+r.status));
-const ps=((data.candidates||[])[0]?.content?.parts)||[];
-return ps;}
-$("testKey").onclick=async()=>{$("keyStatus").textContent=t("testing");
-try{const ps=await gemini($("txtModel").value,[{text:"Reply with OK"}]);$("keyStatus").innerHTML='<span class="ok">'+t("testOk")+" "+esc(ps.map(p=>p.text||"").join("").slice(0,40))+"</span>";}
-catch(e){$("keyStatus").innerHTML='<span class="err">'+esc(e.message)+"</span>";}};
+return ((data.candidates||[])[0]?.content?.parts)||[];}
+async function chatCompat(base,k,model,prompt,json,extra){if(!k)throw new Error("NO_KEY");if(!base)throw new Error("Base URL missing / أدخل رابط الأساس");if(!model)throw new Error("Model missing / أدخل اسم الموديل");
+const body={model,messages:[{role:"user",content:prompt}],temperature:0.8};
+if(json)body.response_format={type:"json_object"};
+let r;try{r=await fetch(base.replace(/\/+$/,"")+"/chat/completions",{method:"POST",headers:Object.assign({"Content-Type":"application/json","Authorization":"Bearer "+k},extra||{}),body:JSON.stringify(body)});}
+catch(e){throw new Error("Network/CORS error: "+e.message)}
+const data=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(((data.error&&(data.error.message||data.error.code))||data.message||("HTTP "+r.status))+"");
+const txt=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+if(!txt)throw new Error("Empty response / رد فارغ من المزود");
+return txt;}
+async function anthropicText(prompt){const k=pKey("anthropic");if(!k)throw new Error("NO_KEY");
+let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:txtModelName(),max_tokens:4096,messages:[{role:"user",content:prompt}]})} );}
+catch(e){throw new Error("Anthropic browser/CORS error: "+e.message)}
+const data=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error((data.error&&data.error.message)||("HTTP "+r.status));
+return (data.content||[]).map(c=>c.text||"").join("");}
+async function aiText(prompt,json){if(provider==="gemini"){const ps=await gemini(txtModelName(),[{text:prompt}],json);return ps.map(p=>p.text||"").join("");}
+if(provider==="anthropic")return anthropicText(prompt);
+const extra=provider==="openrouter"?{"HTTP-Referer":location.href,"X-Title":"Student Adventure"}:{};
+return chatCompat(baseUrl(),key(),txtModelName(),prompt,json,extra);}
+$("testKey").onclick=async()=>{$("keyStatus").textContent=t("testing")+" ("+PROVIDERS[provider].label+")";
+try{const out=await aiText("Reply with OK only.",false);$("keyStatus").innerHTML='<span class="ok">'+t("testOk")+" "+esc(PROVIDERS[provider].label)+": "+esc(String(out).slice(0,60))+"</span>";}
+catch(e){$("keyStatus").innerHTML='<span class="err">'+esc(PROVIDERS[provider].label)+": "+esc(e.message)+"</span>";}};
 function dataParts(dataUrl){const m=dataUrl.match(/^data:(.+?);base64,(.*)$/);return{inlineData:{mimeType:m[1],data:m[2]}}}
-async function convertHero(st,style){const ps=await gemini($("imgModel").value,[{text:STYLE_PROMPT[style]},dataParts(st.photo)]);
+async function convertHero(st,style){return transformImage(STYLE_PROMPT[style],st.photo);}
+async function transformImage(prompt,photoDataUrl){const ip=imgProviderName();
+if(ip==="none")throw new Error("NO_IMG_PROVIDER");
+if(ip==="gemini"){const ps=await gemini(imgModelName(),[{text:prompt},dataParts(photoDataUrl)],false,pKey("gemini"));
 const img=ps.find(p=>p.inlineData);if(!img)throw new Error("Gemini returned no image / لم تُرجع صورة");
 return "data:"+img.inlineData.mimeType+";base64,"+img.inlineData.data;}
+if(ip==="openrouter"){const k=pKey("openrouter");if(!k)throw new Error("NO_KEY");
+let r;try{r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+k,"HTTP-Referer":location.href,"X-Title":"Student Adventure"},body:JSON.stringify({model:imgModelName(),modalities:["image","text"],messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:photoDataUrl}}]}]})});}
+catch(e){throw new Error("OpenRouter network/CORS error: "+e.message)}
+const data=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(((data.error&&(data.error.message||data.error.code))||("HTTP "+r.status))+"");
+const msg=data.choices&&data.choices[0]&&data.choices[0].message;
+const im=msg&&msg.images&&msg.images[0]&&msg.images[0].image_url&&msg.images[0].image_url.url;
+if(!im)throw new Error("OpenRouter returned no image / لم تُرجع صورة — جرّب موديل صور آخر");
+return im;}
+if(ip==="openai"){const k=pKey("openai");if(!k)throw new Error("NO_KEY");
+const blob=await (await fetch(photoDataUrl)).blob();
+const fd=new FormData();fd.append("model",imgModelName());fd.append("prompt",prompt);fd.append("image",blob,"student.jpg");fd.append("size","1024x1024");
+let r;try{r=await fetch("https://api.openai.com/v1/images/edits",{method:"POST",headers:{"Authorization":"Bearer "+k},body:fd});}
+catch(e){throw new Error("OpenAI network/CORS error: "+e.message)}
+const data=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(((data.error&&data.error.message)||("HTTP "+r.status))+"");
+const b64=data.data&&data.data[0]&&data.data[0].b64_json;
+if(!b64)throw new Error("OpenAI returned no image / لم تُرجع صورة");
+return "data:image/png;base64,"+b64;}
+throw new Error("NO_IMG_PROVIDER");}
 function demoStory(o){const names=o.heroes.map(h=>h.name);const pages=[];
 for(let i=0;i<o.pages;i++){pages.push({heading:(lang==="ar"?"المحطة ":"Station ")+(i+1),scene:["🚀","🌊","🧪","🏝️","⏳","🌴","🏰","🏙️"][i%8],
 text:lang==="ar"?`وصل الأبطال ${names.join(" و")} إلى المحطة ${i+1} في مغامرة «${o.title}». ${o.info} اكتشفوا أن التعاون والتفكير الصحيح يهزمان ${o.villain}.`:`The heroes ${names.join(", ")} reached station ${i+1} in the adventure of "${o.title}". ${o.info} They learned that teamwork and correct thinking defeat ${o.villain}.`,
@@ -223,8 +359,7 @@ Heroes (students, keep names exactly): ${o.heroes.map((h,i)=>h.name+" ("+ROLES[l
 Villain/challenge character: ${o.villain} — defeated gradually by correct answers, finally defeated on the last page.
 Exactly ${o.pages} pages. Age-appropriate vocabulary for the grade. Teach the lesson concepts accurately inside the adventure.
 JSON shape: {"objectives":["..."],"pages":[{"heading":"...","scene":"one emoji","text":"3-5 sentences","dialogue":[{"who":"hero name","line":"..."}],"question":"...","options":["...","...","..."],"answer":0}]}`;
-const ps=await gemini($("txtModel").value,[{text:prompt}],true);
-const txt=ps.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim();
+const txt=(await aiText(prompt,true)).replace(/```json|```/g,"").trim();
 const obj=JSON.parse(txt);if(!obj.pages||!obj.pages.length)throw new Error("Bad story JSON");
 obj.pages=obj.pages.slice(0,o.pages);return obj;}
 $("generate").onclick=async()=>{
@@ -238,18 +373,20 @@ const o={title,info:$("lessonInfo").value.trim(),subject:$("subject").value,unit
 villain:lang==="ar"?"روبوت الأخطاء":"The Error Robot",date:new Date().toISOString().slice(0,10),lang};
 try{
 if(key()){
+let imgWarn="";
 for(let i=0;i<heroes.length;i++){$("genStatus").textContent=t("working")+" 🎨 "+heroes[i].name+" ("+(i+1)+"/"+heroes.length+")";
-heroes[i].img=await convertHero(s[i],style);$("prog").value=5+45*(i+1)/heroes.length;}
-$("genStatus").textContent=t("working")+" 📖";$("prog").value=60;
+try{heroes[i].img=await convertHero(s[i],style);}catch(e){imgWarn=e.message==="NO_IMG_PROVIDER"?(lang==="ar"?"الصور الأصلية (لا يوجد مفتاح تحويل صور)":"Original photos (no image key)"):("⚠️ "+e.message);}
+$("prog").value=5+45*(i+1)/heroes.length;}
+$("genStatus").textContent=t("working")+" 📖 "+PROVIDERS[provider].label;$("prog").value=60;
 const story=await aiStory(o);o.objectives=story.objectives||[];o.pages=story.pages;
+if(imgWarn)o.imgWarn=imgWarn;
 if($("pageImages").value==="yes"){for(let i=0;i<o.pages.length;i++){$("genStatus").textContent=t("working")+" 🖼️ "+(i+1)+"/"+o.pages.length;
-try{const h=heroes[i%heroes.length];const ps=await gemini($("imgModel").value,[{text:`Create a ${style} style children's storybook scene illustration. Keep this exact character recognizable (same face, hair, outfit). Scene: ${o.pages[i].heading}. ${o.pages[i].text} No text in image.`},dataParts(h.img)]);
-const im=ps.find(p=>p.inlineData);if(im)o.pages[i].img="data:"+im.inlineData.mimeType+";base64,"+im.inlineData.data;}catch(e){/* page keeps heroes */}
+try{const h=heroes[i%heroes.length];o.pages[i].img=await transformImage(`Create a ${style} style children's storybook scene illustration. Keep this exact character recognizable (same face, hair, outfit). Scene: ${o.pages[i].heading}. ${o.pages[i].text} No text in image.`,h.img);}catch(e){/* page keeps heroes */}
 $("prog").value=70+30*(i+1)/o.pages.length;}}
 }else{$("genStatus").textContent=t("demo");const story=demoStory(o);o.objectives=story.objectives;o.pages=story.pages;o.demo=true;}
 $("prog").value=100;current=o;score=0;showAnswers=false;renderAdventure();
 const lib=store.get("library",[]);lib.unshift(o);store.set("library",lib.slice(0,20));renderLibrary();
-$("genStatus").textContent=t("done")+(o.demo?" — "+t("demo"):"");
+$("genStatus").textContent=t("done")+(o.demo?" — "+t("demo"):"")+(o.imgWarn?" — "+o.imgWarn:"");
 $("resultCard").scrollIntoView({behavior:"smooth"});
 }catch(e){$("genErr").textContent=e.message;$("genStatus").textContent="";}
 btn.disabled=false;setTimeout(()=>$("prog").hidden=true,800);};
@@ -285,8 +422,8 @@ document.querySelectorAll("[data-regen]").forEach(b=>b.onclick=()=>regenPage(+b.
 function readPage(i){const p=current.pages[i];const u=new SpeechSynthesisUtterance(p.heading+". "+p.text+" "+(p.dialogue||[]).map(d=>d.who+": "+d.line).join(". "));
 u.lang=lang==="ar"?"ar-SA":"en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}
 async function regenPage(i){if(!key()){alert(t("demo"));return;}
-try{const o=current;const ps=await gemini($("txtModel").value,[{text:`Rewrite page ${i+1} of a children's adventure about "${o.title}" (${o.info}) in ${lang==="ar"?"Arabic":"English"}, heroes: ${o.heroes.map(h=>h.name).join(", ")}, villain ${o.villain}. JSON only: {"heading":"...","scene":"one emoji","text":"3-5 sentences","dialogue":[{"who":"...","line":"..."}],"question":"...","options":["...","...","..."],"answer":0}`}],true);
-o.pages[i]=JSON.parse(ps.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim());renderAdventure();}
+try{const o=current;const out=await aiText(`Rewrite page ${i+1} of a children's adventure about "${o.title}" (${o.info}) in ${lang==="ar"?"Arabic":"English"}, heroes: ${o.heroes.map(h=>h.name).join(", ")}, villain ${o.villain}. JSON only: {"heading":"...","scene":"one emoji","text":"3-5 sentences","dialogue":[{"who":"...","line":"..."}],"question":"...","options":["...","...","..."],"answer":0}`,true);
+o.pages[i]=JSON.parse(out.replace(/```json|```/g,"").trim());renderAdventure();}
 catch(e){alert(e.message)}}
 $("answersBtn").onclick=()=>{showAnswers=!showAnswers;renderAdventure();};
 $("pdfBtn").onclick=()=>window.print();
