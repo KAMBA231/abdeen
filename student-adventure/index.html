@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مغامرة الطلاب | Student Adventure</title>
+<meta name="description" content="حوّل صور طلابك إلى أبطال كرتونيين في مغامرة عن درسك بالذكاء الاصطناعي Gemini">
+<style>
+:root{--bg:#0f1226;--card:#1b1f3d;--card2:#232850;--txt:#f4f5ff;--mut:#b9bde0;--acc:#ffb020;--acc2:#22c7a9;--bad:#ff6b81;--rad:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#0f1226,#1a1040 60%,#0b2a3a);color:var(--txt);min-height:100vh}
+header{padding:18px 16px 6px;text-align:center}h1{margin:0;font-size:30px}h1 .v{font-size:12px;color:var(--acc);vertical-align:super}
+.sub{color:var(--mut);margin:6px auto 0;max-width:760px;line-height:1.7}
+main{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid #ffffff1f;border-radius:var(--rad);padding:16px;margin:14px 0;box-shadow:0 10px 30px #0006}
+.card h2{margin:0 0 12px;font-size:19px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+select,input[type=text],input[type=password],textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff33;background:var(--card2);color:var(--txt);font-size:15px;font-family:inherit}
+textarea{min-height:74px;resize:vertical}
+button{background:linear-gradient(135deg,var(--acc),#ff7a45);color:#221100;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+button.alt{background:var(--card2);color:var(--txt);border:1px solid #ffffff33;font-weight:600}
+button.teal{background:linear-gradient(135deg,var(--acc2),#1a9fd8);color:#04222b}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.note{font-size:13px;color:var(--mut);line-height:1.7}
+.err{color:var(--bad);white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--acc2)}
+.students{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-top:12px}
+.stu{background:var(--card2);border-radius:14px;padding:8px;text-align:center;position:relative}
+.stu img{width:100%;height:104px;object-fit:cover;border-radius:10px;background:#0004}
+.stu input{margin-top:6px;padding:7px;font-size:13px;text-align:center}
+.stu .del{position:absolute;top:4px;inset-inline-end:4px;background:#000a;color:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:14px}
+.stu .role{font-size:12px;color:var(--acc);margin-top:4px}
+progress{width:100%;height:16px}
+.page{background:#fffdf4;color:#22264a;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 12px 34px #0007}
+.page h3{margin:0 0 8px;color:#7a3cff}
+.page .scene{font-size:44px;text-align:center;padding:8px}
+.heroes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.hero{text-align:center;width:118px}.hero img{width:118px;height:118px;object-fit:cover;border-radius:16px;border:3px solid var(--acc)}
+.hero .nm{font-weight:700;font-size:14px}.hero .rl{font-size:12px;color:#7a3cff}
+.bubble{background:#eef0ff;border:2px solid #c9ceff;border-radius:16px;padding:10px 14px;margin:8px 0;line-height:1.8}
+.bubble b{color:#7a3cff}
+.story{line-height:2;font-size:17px}
+.qbox{background:#fff3d6;border:2px dashed var(--acc);border-radius:14px;padding:12px;margin-top:12px;line-height:1.9}
+.qbox button{margin:4px;padding:8px 14px;font-size:14px}
+.cover{text-align:center;background:linear-gradient(150deg,#3b1d8f,#0b6e8c);color:#fff;border-radius:20px;padding:26px 16px;margin:16px 0}
+.cover h2{font-size:30px;margin:6px 0;color:#fff}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.lib .item{background:var(--card2);border-radius:14px;padding:12px}
+.herocard{display:inline-block;width:200px;margin:8px;background:linear-gradient(160deg,#ffb020,#ff7a45);color:#331a00;border-radius:18px;padding:12px;text-align:center;vertical-align:top}
+.herocard img{width:100%;height:180px;object-fit:cover;border-radius:12px}
+@media print{body{background:#fff}header,.noprint{display:none!important}.card{box-shadow:none;border:0;background:#fff;color:#000}.page,.cover{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 <span data-i="title">مغامرة الطلاب</span> <span class="v">v1.0 Cloudflare</span></h1>
+<p class="sub" data-i="subtitle">ارفع صور طلابك، واكتب عنوان الدرس، ودع Gemini يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.</p>
+</header>
+<main>
+<section class="card noprint">
+<h2>⚙️ <span data-i="settings">الإعدادات و Gemini</span></h2>
+<div class="grid">
+<div><label data-i="lang">لغة العرض والمغامرة</label><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+<div><label>Gemini API Key</label><input type="password" id="apiKey" autocomplete="off" placeholder="AIza..."></div>
+<div><label data-i="imgModel">موديل توليد الصور</label><select id="imgModel">
+<option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option>
+<option value="gemini-3-pro-image-preview">gemini-3-pro-image-preview</option>
+<option value="gemini-2.0-flash-preview-image-generation">gemini-2.0-flash-preview-image-generation</option>
+</select></div>
+<div><label data-i="txtModel">موديل كتابة القصة</label><select id="txtModel">
+<option value="gemini-2.5-flash">gemini-2.5-flash</option>
+<option value="gemini-2.5-pro">gemini-2.5-pro</option>
+<option value="gemini-2.0-flash">gemini-2.0-flash</option>
+</select></div>
+</div>
+<div class="row">
+<button class="alt" id="saveKey" data-i="saveKey">حفظ المفتاح على الجهاز</button>
+<button class="alt" id="testKey" data-i="testKey">اختبار الاتصال</button>
+<button class="alt" id="delKey" data-i="delKey">حذف المفتاح</button>
+<span id="keyStatus" class="note"></span>
+</div>
+<p class="note" data-i="keyNote">المفتاح يُحفظ في متصفح هذا الجهاز فقط، ويُرسل في ترويسة الطلب إلى Google مباشرة، ولا يُضمَّن في التطبيق أبدًا. من دون مفتاح يعمل وضع تجريبي محلي بقصة قالبية وصور الطلاب الأصلية.</p>
+</section>
+
+<section class="card noprint">
+<h2>🧑‍🤝‍🧑 <span data-i="students">الطلاب الأبطال</span></h2>
+<div class="grid">
+<div><label data-i="className">الفصل المحفوظ</label><select id="classSel"></select></div>
+<div><label data-i="newClass">فصل جديد</label><input type="text" id="newClass" placeholder="Grade 5A"></div>
+</div>
+<div class="row">
+<button class="alt" id="addClass" data-i="addClass">إضافة فصل</button>
+<label style="margin:0"><button class="teal" id="uploadBtn" type="button">📸 <span data-i="upload">رفع صور الطلاب (أكثر من ١٠)</span></button></label>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<span class="note" id="stuCount"></span>
+</div>
+<div class="students" id="students"></div>
+</section>
+
+<section class="card noprint">
+<h2>📚 <span data-i="lesson">الدرس والمغامرة</span></h2>
+<div class="grid">
+<div style="grid-column:span 2"><label data-i="lessonTitle">عنوان الدرس</label><input type="text" id="lessonTitle" placeholder="دورة الماء في الطبيعة"></div>
+<div><label data-i="subject">المادة</label><select id="subject"></select></div>
+<div><label data-i="unit">الوحدة</label><select id="unit"></select></div>
+<div><label data-i="pages">عدد الصفحات</label><select id="pages"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></div>
+<div><label data-i="style">نمط الرسم</label><select id="style"></select></div>
+<div><label data-i="grade">الصف الدراسي</label><select id="grade"></select></div>
+<div><label data-i="advType">نوع المغامرة</label><select id="advType"></select></div>
+<div><label data-i="difficulty">صعوبة الأسئلة</label><select id="difficulty"></select></div>
+<div><label data-i="pageImages">صور صفحات مولّدة بـ Gemini</label><select id="pageImages"><option value="no">لا — أبطال فقط</option><option value="yes">نعم — صورة لكل صفحة</option></select></div>
+</div>
+<div style="margin-top:12px"><label data-i="lessonInfo">معلومات عن الدرس (أهداف، مفاهيم، أمثلة)</label>
+<textarea id="lessonInfo" placeholder="التبخر، التكاثف، الهطول، التجميع..."></textarea></div>
+<div class="row">
+<button id="generate">✨ <span data-i="generate">اصنع المغامرة</span></button>
+<span id="genStatus" class="note"></span>
+</div>
+<progress id="prog" value="0" max="100" hidden></progress>
+<p class="err" id="genErr"></p>
+</section>
+
+<section class="card" id="resultCard" hidden>
+<div class="row noprint" style="margin:0 0 8px">
+<button class="teal" id="pdfBtn">🖨️ PDF</button>
+<button class="alt" id="videoBtn">🎥 <span data-i="video">فيديو + قراءة</span></button>
+<button class="alt" id="cardsBtn">🃏 <span data-i="cards">بطاقات الأبطال</span></button>
+<button class="alt" id="shareBtn">🔗 <span data-i="share">رابط قراءة فقط</span></button>
+<button class="alt" id="answersBtn">👩‍🏫 <span data-i="answers">إجابات المعلم</span></button>
+<span class="note" id="score"></span>
+</div>
+<div id="result"></div>
+<div id="cards" hidden></div>
+</section>
+
+<section class="card noprint">
+<h2>🗂️ <span data-i="library">مكتبة المغامرات</span></h2>
+<div class="lib" id="library"></div>
+<p class="note" data-i="localNote">كل البيانات (الفصول، الصور، المغامرات) محفوظة محليًا في متصفح هذا الجهاز (localStorage) ولا تُرفع لأي خادم. صُمم بواسطة أحمد عابدين — Designed by Ahmed Abdeen.</p>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("sa_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sa_"+k,JSON.stringify(v))}catch(e){alert("Storage full / امتلأت مساحة التخزين المحلية")}}};
+const I={
+ar:{title:"مغامرة الطلاب",subtitle:"ارفع صور طلابك، واكتب عنوان الدرس، ودع Gemini يحوّلهم إلى أبطال كرتونيين في مغامرة تعليمية بعدد صفحات تختاره. بياناتك محفوظة على جهازك فقط.",settings:"الإعدادات و Gemini",lang:"لغة العرض والمغامرة",imgModel:"موديل توليد الصور",txtModel:"موديل كتابة القصة",saveKey:"حفظ المفتاح على الجهاز",testKey:"اختبار الاتصال",delKey:"حذف المفتاح",keyNote:"المفتاح يُحفظ في متصفح هذا الجهاز فقط، ويُرسل في ترويسة الطلب إلى Google مباشرة، ولا يُضمَّن في التطبيق أبدًا. من دون مفتاح يعمل وضع تجريبي محلي بقصة قالبية وصور الطلاب الأصلية.",students:"الطلاب الأبطال",className:"الفصل المحفوظ",newClass:"فصل جديد",addClass:"إضافة فصل",upload:"رفع صور الطلاب (أكثر من ١٠)",lesson:"الدرس والمغامرة",lessonTitle:"عنوان الدرس",subject:"المادة",unit:"الوحدة",pages:"عدد الصفحات",style:"نمط الرسم",grade:"الصف الدراسي",advType:"نوع المغامرة",difficulty:"صعوبة الأسئلة",pageImages:"صور صفحات مولّدة بـ Gemini",lessonInfo:"معلومات عن الدرس (أهداف، مفاهيم، أمثلة)",generate:"اصنع المغامرة",video:"فيديو + قراءة",cards:"بطاقات الأبطال",share:"رابط قراءة فقط",answers:"إجابات المعلم",library:"مكتبة المغامرات",localNote:"كل البيانات (الفصول، الصور، المغامرات) محفوظة محليًا في متصفح هذا الجهاز (localStorage) ولا تُرفع لأي خادم. صُمم بواسطة أحمد عابدين — Designed by Ahmed Abdeen.",hero:"بطل",needStudents:"ارفع صورة طالب واحد على الأقل",needTitle:"اكتب عنوان الدرس",working:"جاري العمل...",done:"تمت المغامرة ✅",demo:"وضع تجريبي محلي (بدون مفتاح Gemini)",keySaved:"المفتاح محفوظ على الجهاز",keyDeleted:"حُذف المفتاح",testing:"جاري الاختبار...",testOk:"الاتصال بـ Gemini يعمل ✅",page:"صفحة",question:"سؤال التحدي",read:"اقرأ الصفحة",regen:"إعادة توليد الصفحة",objectives:"الأهداف التعليمية",villain:"شخصية التحدي",score:"النقاط",stars:"نجوم",correct:"إجابة صحيحة! ⭐",wrong:"حاول مرة أخرى",open:"فتح",del:"حذف",studentsN:"طالب",copied:"نُسخ الرابط ✅",answer:"الإجابة"},
+en:{title:"Student Adventure",subtitle:"Upload your students' photos, enter the lesson title, and let Gemini turn them into cartoon heroes in an educational adventure with the page count you choose. Your data stays on your device.",settings:"Settings & Gemini",lang:"Display & adventure language",imgModel:"Image generation model",txtModel:"Story writing model",saveKey:"Save key on device",testKey:"Test connection",delKey:"Delete key",keyNote:"The key is stored only in this device's browser and sent in the request header directly to Google; it is never embedded in the app. Without a key, a local demo mode runs with a template story and the original photos.",students:"Student Heroes",className:"Saved class",newClass:"New class",addClass:"Add class",upload:"Upload student photos (10+)",lesson:"Lesson & Adventure",lessonTitle:"Lesson title",subject:"Subject",unit:"Unit",pages:"Number of pages",style:"Art style",grade:"Grade level",advType:"Adventure type",difficulty:"Question difficulty",pageImages:"Gemini page illustrations",lessonInfo:"Lesson information (objectives, concepts, examples)",generate:"Create the adventure",video:"Video + read-aloud",cards:"Hero cards",share:"Read-only link",answers:"Teacher answers",library:"Adventure library",localNote:"All data (classes, photos, adventures) is stored locally in this device's browser (localStorage) and never uploaded to a server. Designed by Ahmed Abdeen.",hero:"Hero",needStudents:"Upload at least one student photo",needTitle:"Enter the lesson title",working:"Working...",done:"Adventure ready ✅",demo:"Local demo mode (no Gemini key)",keySaved:"Key saved on device",keyDeleted:"Key deleted",testing:"Testing...",testOk:"Gemini connection works ✅",page:"Page",question:"Challenge question",read:"Read page",regen:"Regenerate page",objectives:"Learning objectives",villain:"Villain / Challenge",score:"Score",stars:"stars",correct:"Correct! ⭐",wrong:"Try again",open:"Open",del:"Delete",studentsN:"students",copied:"Link copied ✅",answer:"Answer"}};
+const OPTS={
+style:[["pixar","بيكسار ثلاثي الأبعاد","Pixar 3D"],["anime","أنمي","Anime"],["comics","كوميكس","Comics"],["watercolor","ألوان مائية","Watercolor"],["clay","صلصال","Claymation"],["pixel","بكسل آرت","Pixel art"]],
+grade:[["g1","الصف 1","Grade 1"],["g2","الصف 2","Grade 2"],["g3","الصف 3","Grade 3"],["g4","الصف 4","Grade 4"],["g5","الصف 5","Grade 5"],["g6","الصف 6","Grade 6"],["g7","الصف 7","Grade 7"],["g8","الصف 8","Grade 8"],["g9","الصف 9","Grade 9"],["g10","الصف 10","Grade 10"],["g11","الصف 11","Grade 11"],["g12","الصف 12","Grade 12"]],
+advType:[["space","🚀 فضاء","🚀 Space"],["sea","🌊 تحت البحر","🌊 Under the sea"],["time","⏳ رحلة زمن","⏳ Time travel"],["lab","🧪 مختبر سري","🧪 Secret lab"],["treasure","🏝️ جزيرة كنز","🏝️ Treasure island"],["jungle","🌴 أدغال","🌴 Jungle"],["city","🏙️ مدينة المستقبل","🏙️ Future city"],["castle","🏰 قلعة سحرية","🏰 Magic castle"]],
+difficulty:[["easy","سهل","Easy"],["medium","متوسط","Medium"],["challenge","تحدي","Challenge"]],
+subject:[["science","علوم","Science"],["chemistry","كيمياء","Chemistry"],["physics","فيزياء","Physics"],["biology","أحياء","Biology"],["math","رياضيات","Math"],["arabic","لغة عربية","Arabic"],["english","لغة إنجليزية","English"],["social","دراسات اجتماعية","Social studies"],["cs","حاسب آلي","Computer science"]],
+unit:[["u1","الوحدة 1","Unit 1"],["u2","الوحدة 2","Unit 2"],["u3","الوحدة 3","Unit 3"],["u4","الوحدة 4","Unit 4"],["u5","الوحدة 5","Unit 5"],["u6","الوحدة 6","Unit 6"],["review","مراجعة","Review"]]};
+const ROLES={ar:["القائد","العالِم","المستكشف","حارس الخريطة","المخترع","الملاح","حارس المفتاح","الراوي"],en:["Leader","Scientist","Explorer","Map Keeper","Inventor","Navigator","Key Guardian","Narrator"]};
+const STYLE_PROMPT={
+pixar:"Transform the child in this photo into a Pixar-style 3D animated character portrait. IDENTITY LOCK: keep the exact same face, skin tone, hairstyle, hair color, eyes and smile so the student is clearly recognizable. Big expressive eyes, smooth 3D render, soft cinematic lighting, colorful hero outfit, plain vibrant background, head-and-shoulders, no text.",
+anime:"Transform the child in this photo into a Japanese anime character portrait. IDENTITY LOCK: keep the exact same face shape, skin tone, hairstyle, hair color and smile so the student is clearly recognizable. Clean cel shading, bright colors, hero outfit, plain vibrant background, head-and-shoulders, no text.",
+comics:"Transform the child in this photo into a bold comic-book superhero portrait. IDENTITY LOCK: keep the exact same face, skin tone, hairstyle, hair color and smile so the student is clearly recognizable. Halftone dots, strong ink outlines, pop colors, hero outfit, plain vibrant background, head-and-shoulders, no text.",
+watercolor:"Transform the child in this photo into a soft watercolor storybook character portrait. IDENTITY LOCK: keep the exact same face, skin tone, hairstyle, hair color and smile so the student is clearly recognizable. Gentle washes, paper texture, hero outfit, plain light background, head-and-shoulders, no text.",
+clay:"Transform the child in this photo into a claymation stop-motion character portrait. IDENTITY LOCK: keep the exact same face, skin tone, hairstyle, hair color and smile so the student is clearly recognizable. Hand-sculpted clay texture, studio lighting, hero outfit, plain vibrant background, head-and-shoulders, no text.",
+pixel:"Transform the child in this photo into a detailed pixel-art game character portrait. IDENTITY LOCK: keep the exact same face, skin tone, hairstyle, hair color and smile so the student is clearly recognizable. 16-bit style, hero outfit, plain vibrant background, head-and-shoulders, no text."};
+let lang=store.get("lang","ar");
+let classes=store.get("classes",[{name:"فصلي / My Class",students:[]}]);
+let curClass=store.get("curClass",0); if(curClass>=classes.length)curClass=0;
+let current=null, score=0, showAnswers=false;
+const t=k=>(I[lang][k]||k);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fillOpts(){for(const id in OPTS){const sel=$(id),v=sel.value;sel.innerHTML=OPTS[id].map(o=>`<option value="${o[0]}">${esc(lang==="ar"?o[1]:o[2])}</option>`).join("");if(v)sel.value=v}
+$("pageImages").innerHTML=lang==="ar"?'<option value="no">لا — أبطال فقط</option><option value="yes">نعم — صورة لكل صفحة</option>':'<option value="no">No — heroes only</option><option value="yes">Yes — one image per page</option>';}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));fillOpts();renderClasses();renderStudents();renderLibrary();if(current)renderAdventure();}
+function renderClasses(){$("classSel").innerHTML=classes.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.students.length})</option>`).join("");$("classSel").value=curClass;}
+function students(){return classes[curClass].students}
+function renderStudents(){const s=students();$("stuCount").textContent=s.length+" "+t("studentsN");
+$("students").innerHTML=s.map((st,i)=>`<div class="stu"><button class="del" data-del="${i}">×</button><img src="${st.photo}" alt=""><input data-name="${i}" value="${esc(st.name)}" placeholder="${t("hero")} ${i+1}"><div class="role">${esc(ROLES[lang][i%ROLES[lang].length])}</div></div>`).join("");
+document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{students().splice(+b.dataset.del,1);saveClasses();renderStudents();renderClasses();});
+document.querySelectorAll("[data-name]").forEach(inp=>inp.onchange=()=>{students()[+inp.dataset.name].name=inp.value.trim();saveClasses();});}
+function saveClasses(){store.set("classes",classes);store.set("curClass",curClass)}
+function renderLibrary(){const lib=store.get("library",[]);
+$("library").innerHTML=lib.length?lib.map((a,i)=>`<div class="item"><b>${esc(a.title)}</b><div class="note">${esc(a.date)} · ${a.pages.length} ${t("page")} · ${esc(a.style)}</div><div class="row"><button class="alt" data-open="${i}">${t("open")}</button><button class="alt" data-libdel="${i}">${t("del")}</button></div></div>`).join(""):'<p class="note">—</p>';
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{current=store.get("library",[])[+b.dataset.open];score=0;renderAdventure();window.scrollTo({top:$("resultCard").offsetTop,behavior:"smooth"})});
+document.querySelectorAll("[data-libdel]").forEach(b=>b.onclick=()=>{const l=store.get("library",[]);l.splice(+b.dataset.libdel,1);store.set("library",l);renderLibrary();});}
+$("lang").value=lang;
+$("lang").onchange=e=>{lang=e.target.value;store.set("lang",lang);applyLang();};
+$("classSel").onchange=e=>{curClass=+e.target.value;saveClasses();renderStudents();};
+$("addClass").onclick=()=>{const n=$("newClass").value.trim();if(!n)return;classes.push({name:n,students:[]});curClass=classes.length-1;$("newClass").value="";saveClasses();renderClasses();renderStudents();};
+$("uploadBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async e=>{for(const f of e.target.files){const photo=await shrink(f);students().push({name:"",photo,hero:null});}e.target.value="";saveClasses();renderStudents();renderClasses();};
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.85));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file);});}
+function key(){return $("apiKey").value.trim()||store.get("geminiKey","")}
+$("apiKey").value=store.get("geminiKey","");
+$("saveKey").onclick=()=>{store.set("geminiKey",$("apiKey").value.trim());$("keyStatus").textContent=t("keySaved");};
+$("delKey").onclick=()=>{store.set("geminiKey","");$("apiKey").value="";$("keyStatus").textContent=t("keyDeleted");};
+async function gemini(model,parts,json){const k=key();if(!k)throw new Error("NO_KEY");
+const body={contents:[{parts}]};if(json)body.generationConfig={responseMimeType:"application/json",temperature:0.8};
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)});
+const data=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error((data.error&&data.error.message)||("HTTP "+r.status));
+const ps=((data.candidates||[])[0]?.content?.parts)||[];
+return ps;}
+$("testKey").onclick=async()=>{$("keyStatus").textContent=t("testing");
+try{const ps=await gemini($("txtModel").value,[{text:"Reply with OK"}]);$("keyStatus").innerHTML='<span class="ok">'+t("testOk")+" "+esc(ps.map(p=>p.text||"").join("").slice(0,40))+"</span>";}
+catch(e){$("keyStatus").innerHTML='<span class="err">'+esc(e.message)+"</span>";}};
+function dataParts(dataUrl){const m=dataUrl.match(/^data:(.+?);base64,(.*)$/);return{inlineData:{mimeType:m[1],data:m[2]}}}
+async function convertHero(st,style){const ps=await gemini($("imgModel").value,[{text:STYLE_PROMPT[style]},dataParts(st.photo)]);
+const img=ps.find(p=>p.inlineData);if(!img)throw new Error("Gemini returned no image / لم تُرجع صورة");
+return "data:"+img.inlineData.mimeType+";base64,"+img.inlineData.data;}
+function demoStory(o){const names=o.heroes.map(h=>h.name);const pages=[];
+for(let i=0;i<o.pages;i++){pages.push({heading:(lang==="ar"?"المحطة ":"Station ")+(i+1),scene:["🚀","🌊","🧪","🏝️","⏳","🌴","🏰","🏙️"][i%8],
+text:lang==="ar"?`وصل الأبطال ${names.join(" و")} إلى المحطة ${i+1} في مغامرة «${o.title}». ${o.info} اكتشفوا أن التعاون والتفكير الصحيح يهزمان ${o.villain}.`:`The heroes ${names.join(", ")} reached station ${i+1} in the adventure of "${o.title}". ${o.info} They learned that teamwork and correct thinking defeat ${o.villain}.`,
+dialogue:[{who:names[i%names.length],line:lang==="ar"?"هيا نفكر معًا ونستخدم ما تعلمناه في الدرس!":"Let's think together and use what we learned!"}],
+question:lang==="ar"?`ما أهم فكرة في درس «${o.title}»؟`:`What is the main idea of "${o.title}"?`,
+options:lang==="ar"?["الفكرة العلمية في الدرس","اللعب فقط","النوم"]:["The science idea in the lesson","Only playing","Sleeping"],answer:0});}
+return{objectives:[lang==="ar"?"فهم مفاهيم الدرس وتطبيقها":"Understand and apply the lesson concepts"],pages};}
+async function aiStory(o){const prompt=`Write a children's educational adventure story as JSON only, in ${lang==="ar"?"Arabic":"English"}.
+Lesson title: ${o.title}
+Lesson info: ${o.info}
+Subject: ${o.subject}, Unit: ${o.unit}, Grade: ${o.grade}, Adventure type: ${o.advType}, Question difficulty: ${o.difficulty}
+Heroes (students, keep names exactly): ${o.heroes.map((h,i)=>h.name+" ("+ROLES[lang][i%ROLES[lang].length]+")").join(", ")}
+Villain/challenge character: ${o.villain} — defeated gradually by correct answers, finally defeated on the last page.
+Exactly ${o.pages} pages. Age-appropriate vocabulary for the grade. Teach the lesson concepts accurately inside the adventure.
+JSON shape: {"objectives":["..."],"pages":[{"heading":"...","scene":"one emoji","text":"3-5 sentences","dialogue":[{"who":"hero name","line":"..."}],"question":"...","options":["...","...","..."],"answer":0}]}`;
+const ps=await gemini($("txtModel").value,[{text:prompt}],true);
+const txt=ps.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim();
+const obj=JSON.parse(txt);if(!obj.pages||!obj.pages.length)throw new Error("Bad story JSON");
+obj.pages=obj.pages.slice(0,o.pages);return obj;}
+$("generate").onclick=async()=>{
+$("genErr").textContent="";const s=students().filter(x=>x.photo);
+if(!s.length){$("genErr").textContent=t("needStudents");return;}
+const title=$("lessonTitle").value.trim();if(!title){$("genErr").textContent=t("needTitle");return;}
+const btn=$("generate");btn.disabled=true;$("prog").hidden=false;$("prog").value=5;$("genStatus").textContent=t("working");
+const style=$("style").value;
+const heroes=s.map((st,i)=>({name:st.name||(t("hero")+" "+(i+1)),role:ROLES[lang][i%ROLES[lang].length],photo:st.photo,img:st.photo}));
+const o={title,info:$("lessonInfo").value.trim(),subject:$("subject").value,unit:$("unit").value,grade:$("grade").value,advType:$("advType").value,difficulty:$("difficulty").value,pages:+$("pages").value,style,heroes,
+villain:lang==="ar"?"روبوت الأخطاء":"The Error Robot",date:new Date().toISOString().slice(0,10),lang};
+try{
+if(key()){
+for(let i=0;i<heroes.length;i++){$("genStatus").textContent=t("working")+" 🎨 "+heroes[i].name+" ("+(i+1)+"/"+heroes.length+")";
+heroes[i].img=await convertHero(s[i],style);$("prog").value=5+45*(i+1)/heroes.length;}
+$("genStatus").textContent=t("working")+" 📖";$("prog").value=60;
+const story=await aiStory(o);o.objectives=story.objectives||[];o.pages=story.pages;
+if($("pageImages").value==="yes"){for(let i=0;i<o.pages.length;i++){$("genStatus").textContent=t("working")+" 🖼️ "+(i+1)+"/"+o.pages.length;
+try{const h=heroes[i%heroes.length];const ps=await gemini($("imgModel").value,[{text:`Create a ${style} style children's storybook scene illustration. Keep this exact character recognizable (same face, hair, outfit). Scene: ${o.pages[i].heading}. ${o.pages[i].text} No text in image.`},dataParts(h.img)]);
+const im=ps.find(p=>p.inlineData);if(im)o.pages[i].img="data:"+im.inlineData.mimeType+";base64,"+im.inlineData.data;}catch(e){/* page keeps heroes */}
+$("prog").value=70+30*(i+1)/o.pages.length;}}
+}else{$("genStatus").textContent=t("demo");const story=demoStory(o);o.objectives=story.objectives;o.pages=story.pages;o.demo=true;}
+$("prog").value=100;current=o;score=0;showAnswers=false;renderAdventure();
+const lib=store.get("library",[]);lib.unshift(o);store.set("library",lib.slice(0,20));renderLibrary();
+$("genStatus").textContent=t("done")+(o.demo?" — "+t("demo"):"");
+$("resultCard").scrollIntoView({behavior:"smooth"});
+}catch(e){$("genErr").textContent=e.message;$("genStatus").textContent="";}
+btn.disabled=false;setTimeout(()=>$("prog").hidden=true,800);};
+function heroesHtml(o,pageIdx){const list=pageIdx==null?o.heroes:[o.heroes[pageIdx%o.heroes.length],o.heroes[(pageIdx+1)%o.heroes.length]].filter((v,i,a)=>a.indexOf(v)===i);
+return `<div class="heroes">${list.map(h=>`<div class="hero"><img src="${h.img}" alt=""><div class="nm">${esc(h.name)}</div><div class="rl">${esc(h.role)}</div></div>`).join("")}</div>`}
+function renderAdventure(){if(!current)return;const o=current;$("resultCard").hidden=false;$("cards").hidden=true;
+$("score").textContent=t("score")+": "+score+" ⭐";
+$("result").innerHTML=`
+<div class="cover"><div style="font-size:46px">🎬</div><h2>${esc(o.title)}</h2>
+<div>${esc(o.subject)} · ${esc(o.unit)} · ${esc(o.grade)} · ${esc(o.date)}</div>
+${heroesHtml(o)}
+<div>🦹 ${t("villain")}: <b>${esc(o.villain)}</b></div>
+${o.objectives&&o.objectives.length?`<div style="text-align:start;margin-top:12px"><b>${t("objectives")}:</b><ul>${o.objectives.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+</div>`+o.pages.map((p,i)=>`
+<article class="page"><h3>${t("page")} ${i+1}: ${esc(p.heading||"")}</h3>
+<div class="scene">${esc(p.scene||"✨")}</div>
+${p.img?`<div style="text-align:center"><img src="${p.img}" style="max-width:100%;border-radius:16px" alt=""></div>`:heroesHtml(o,i)}
+<p class="story">${esc(p.text)}</p>
+${(p.dialogue||[]).map(d=>`<div class="bubble">💬 <b>${esc(d.who)}:</b> ${esc(d.line)}</div>`).join("")}
+<div class="qbox"><b>❓ ${t("question")}:</b> ${esc(p.question||"")}<div>
+${(p.options||[]).map((op,j)=>`<button class="alt" data-q="${i}" data-opt="${j}">${esc(op)}</button>`).join("")}
+</div><div class="note" id="qres${i}"></div>
+${showAnswers?`<div class="ok">✅ ${t("answer")}: ${esc((p.options||[])[p.answer]??"")}</div>`:""}
+</div>
+<div class="row noprint"><button class="alt" data-read="${i}">🔊 ${t("read")}</button>
+<button class="alt" data-regen="${i}">🔄 ${t("regen")}</button></div>
+</article>`).join("");
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const p=current.pages[+b.dataset.q];const ok=+b.dataset.opt===p.answer;
+$("qres"+b.dataset.q).innerHTML=ok?'<span class="ok">'+t("correct")+"</span>":'<span class="err">'+t("wrong")+"</span>";
+if(ok&&!p._scored){p._scored=true;score++;$("score").textContent=t("score")+": "+score+" ⭐";}});
+document.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>readPage(+b.dataset.read));
+document.querySelectorAll("[data-regen]").forEach(b=>b.onclick=()=>regenPage(+b.dataset.regen));}
+function readPage(i){const p=current.pages[i];const u=new SpeechSynthesisUtterance(p.heading+". "+p.text+" "+(p.dialogue||[]).map(d=>d.who+": "+d.line).join(". "));
+u.lang=lang==="ar"?"ar-SA":"en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}
+async function regenPage(i){if(!key()){alert(t("demo"));return;}
+try{const o=current;const ps=await gemini($("txtModel").value,[{text:`Rewrite page ${i+1} of a children's adventure about "${o.title}" (${o.info}) in ${lang==="ar"?"Arabic":"English"}, heroes: ${o.heroes.map(h=>h.name).join(", ")}, villain ${o.villain}. JSON only: {"heading":"...","scene":"one emoji","text":"3-5 sentences","dialogue":[{"who":"...","line":"..."}],"question":"...","options":["...","...","..."],"answer":0}`}],true);
+o.pages[i]=JSON.parse(ps.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim());renderAdventure();}
+catch(e){alert(e.message)}}
+$("answersBtn").onclick=()=>{showAnswers=!showAnswers;renderAdventure();};
+$("pdfBtn").onclick=()=>window.print();
+$("cardsBtn").onclick=()=>{if(!current)return;const c=$("cards");c.hidden=!c.hidden;
+c.innerHTML=current.heroes.map(h=>`<div class="herocard"><img src="${h.img}" alt=""><h3>${esc(h.name)}</h3><div>⭐ ${esc(h.role)}</div><div>${esc(current.title)}</div></div>`).join("");};
+$("shareBtn").onclick=async()=>{if(!current)return;const slim={...current,heroes:current.heroes.map(h=>({name:h.name,role:h.role,img:"",photo:""})),pages:current.pages.map(p=>({...p,img:undefined}))};
+const url=location.origin+location.pathname+"#view="+btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
+try{await navigator.clipboard.writeText(url);alert(t("copied")+"\n"+url);}catch(e){prompt("URL",url);}};
+$("videoBtn").onclick=async()=>{if(!current)return;const o=current;
+const cv=document.createElement("canvas");cv.width=960;cv.height=540;const ctx=cv.getContext("2d");
+const stream=cv.captureStream(10);let rec;try{rec=new MediaRecorder(stream,{mimeType:"video/webm"})}catch(e){alert("Video not supported / الفيديو غير مدعوم هنا");return;}
+const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));a.download="student-adventure.webm";a.click();};
+rec.start();
+const slides=[{h:o.title,x:o.heroes.map(h=>h.name).join(" · ")},...o.pages.map(p=>({h:p.heading,x:p.text}))];
+for(let i=0;i<slides.length;i++){ctx.fillStyle="#1b1f3d";ctx.fillRect(0,0,960,540);ctx.fillStyle="#ffb020";ctx.font="bold 44px sans-serif";ctx.textAlign="center";
+wrap(ctx,slides[i].h||"",480,120,860,52);ctx.fillStyle="#fff";ctx.font="28px sans-serif";wrap(ctx,slides[i].x||"",480,230,840,40);
+const u=new SpeechSynthesisUtterance((slides[i].h||"")+". "+(slides[i].x||""));u.lang=lang==="ar"?"ar-SA":"en-US";speechSynthesis.speak(u);
+await new Promise(r=>setTimeout(r,Math.max(3500,Math.min(9000,(slides[i].x||"").length*70))));}
+rec.stop();};
+function wrap(ctx,text,x,y,maxW,lh){const words=String(text).split(/\s+/);let line="",yy=y;
+for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;if(yy>500)break;}else line=test;}
+if(line&&yy<=500)ctx.fillText(line,x,yy);}
+if(location.hash.startsWith("#view=")){try{current=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));current.heroes.forEach(h=>h.img=h.img||"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23ffb020'/><text x='100' y='115' font-size='70' text-anchor='middle'>⭐</text></svg>");}catch(e){}}
+applyLang();if(current)renderAdventure();
+</script>
+</body>
+</html>
