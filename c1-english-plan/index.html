@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>خطة C1 إنجليزي — Ahmed Abdeen</title>
+<style>body{margin:0;font-family:system-ui,Tahoma;background:#0b1026;color:#eef}header{padding:24px;text-align:center;background:linear-gradient(135deg,#1b2452,#3b1d5e)}h1{margin:0}.card{background:#161d42;border:1px solid #334;border-radius:16px;padding:18px;margin:14px;box-shadow:0 0 18px #6cf3}select,button,input{padding:10px;border-radius:10px;border:1px solid #556;background:#0e1433;color:#eef;font-size:16px}button{background:#2456c8;cursor:pointer}.en{direction:ltr;text-align:left}.opt{display:block;width:100%;margin:8px 0;text-align:left;direction:ltr}.good{background:#17663a!important}.bad{background:#8c2434!important}progress{width:100%;height:18px}.small{opacity:.8}</style></head>
+<body><header><h1>💎 خطة C1 إنجليزي</h1><p>من B1 إلى C1 في 9 شهور — 90 دقيقة يومياً</p><p class="small">Designed by Ahmed Abdeen</p></header>
+<div class="card"><label>القسم: </label><select id="sec" onchange="show()"><option value="plan">الخطة اليومية</option><option value="grammar">لعبة الجرامر</option><option value="flash">بطاقات كلمات</option><option value="school">جمل المدرسة والفصل</option><option value="interview">مقابلات العمل</option><option value="life">مواقف حياتية</option><option value="edtech">مصطلحات EdTech</option></select>
+<p>تقدمك: <span id="xp">0</span> XP</p><progress id="bar" max="500" value="0"></progress></div>
+<div class="card" id="view"></div>
+<script>
+let xp=+localStorage.c1xp||0;const $=id=>document.getElementById(id);
+function add(n){xp+=n;localStorage.c1xp=xp;$('xp').textContent=xp;$('bar').value=Math.min(xp,500)}
+const plan=[["الشهر 1-3: B2","20د تحدث + 20د استماع + 20د قراءة + 15د كلمات + 15د كتابة. جرامر: الأزمنة والمبني للمجهول."],["الشهر 4-6: B2+","محادثات أطول، مقالات علمية، جرامر: الشرط والكلام المنقول والروابط."],["الشهر 7-9: C1","مناظرات، كتابة أكاديمية، مقابلات تجريبية، تعبيرات اصطلاحية."]];
+const quiz=[["I ___ teaching since 2016.","have been","am","was",0],["The experiment ___ by the students yesterday.","was done","does","do",0],["If I ___ more time, I would travel.","had","have","will have",0],["She is interested ___ science.","in","on","at",0],["He trained ___ 480 teachers.","more than","much","many of",0],["The results ___ that temperature matters.","show","shows","showing",0],["I look forward ___ hearing from you.","to","for","with",0],["Neither the teacher nor the students ___ late.","were","was","is",0]];
+const cards=[["curriculum","منهج"],["assessment","تقييم"],["scaffolding","دعم تدريجي"],["inquiry","استقصاء"],["engagement","تفاعل"],["feedback","تغذية راجعة"],["simulation","محاكاة"],["differentiated","متمايز"]];
+const school=["Open your books to page ten.","Work in pairs, please.","What do you observe?","Explain your answer.","Well done, keep going.","Be careful with the chemicals.","Who can summarise the lesson?","Hand in your homework tomorrow."];
+const interview=["I am a chemistry and science teacher with 14 years of experience.","I was Head of Chemistry and a mentor at a STEM school.","I trained more than 480 teachers over eight years.","I build AI tools for education, such as virtual labs.","I can work up to 20 hours per week in the evening.","My strength is making difficult science simple."];
+const life=["Could you repeat that, please?","How much does this cost?","I would like to book an appointment.","Excuse me, where is the station?","Thank you for your help.","I agree with you, but let me explain."];
+const edtech=["learning management system — نظام إدارة تعلم","adaptive learning — تعلم تكيفي","virtual laboratory — معمل افتراضي","learning analytics — تحليلات التعلم","gamification — تلعيب","blended learning — تعلم مدمج"];
+let qi=0,ci=0;
+function list(a){return '<div class="en">'+a.map(s=>'<p>🔊 '+s+'</p>').join('')+'</div><button onclick="add(10)">أنجزت التدريب +10 XP</button>'}
+function show(){let v=$('sec').value,h='';
+if(v=='plan')h=plan.map(p=>'<h3>'+p[0]+'</h3><p>'+p[1]+'</p>').join('')+'<button onclick="add(20)">أنجزت يومي +20 XP</button>';
+if(v=='grammar'){let q=quiz[qi%quiz.length];h='<h3 class="en">'+q[0]+'</h3>'+q.slice(1,4).map((o,i)=>'<button class="opt" onclick="ans(this,'+(i==q[4])+')">'+o+'</button>').join('')}
+if(v=='flash'){let c=cards[ci%cards.length];h='<h2 class="en">'+c[0]+'</h2><p id="mean" style="display:none">'+c[1]+'</p><button onclick="document.getElementById(\'mean\').style.display=\'block\'">أظهر المعنى</button> <button onclick="ci++;add(5);show()">التالي</button>'}
+if(v=='school')h=list(school); if(v=='interview')h=list(interview); if(v=='life')h=list(life); if(v=='edtech')h=list(edtech);
+$('view').innerHTML=h}
+function ans(b,ok){b.className+=' '+(ok?'good':'bad');if(ok)add(10);setTimeout(()=>{qi++;show()},900)}
+add(0);show();
+</script></body></html>
