@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>خطة C1 إنجليزي — Ahmed Abdeen</title>
 <style>body{margin:0;font-family:system-ui,Tahoma;background:#0b1026;color:#eef}header{padding:24px;text-align:center;background:linear-gradient(135deg,#1b2452,#3b1d5e)}h1{margin:0}.card{background:#161d42;border:1px solid #334;border-radius:16px;padding:18px;margin:14px;box-shadow:0 0 18px #6cf3}select,button,input{padding:10px;border-radius:10px;border:1px solid #556;background:#0e1433;color:#eef;font-size:16px}button{background:#2456c8;cursor:pointer}.en{direction:ltr;text-align:left}.opt{display:block;width:100%;margin:8px 0;text-align:left;direction:ltr}.good{background:#17663a!important}.bad{background:#8c2434!important}progress{width:100%;height:18px}.small{opacity:.8}</style></head>
 <body><header><h1>💎 خطة C1 إنجليزي</h1><p>من B1 إلى C1 في 9 شهور — 90 دقيقة يومياً</p><p class="small">Designed by Ahmed Abdeen</p></header>
-<div class="card"><label>القسم: </label><select id="sec" onchange="show()"><option value="plan">الخطة اليومية</option><option value="grammar">لعبة الجرامر</option><option value="flash">بطاقات كلمات</option><option value="school">جمل المدرسة والفصل</option><option value="interview">مقابلات العمل</option><option value="life">مواقف حياتية</option><option value="edtech">مصطلحات EdTech</option></select>
+<div class="card"><label>القسم: </label><select id="sec" onchange="show()"><option value="plan">الخطة اليومية</option><option value="grammar">لعبة الجرامر</option><option value="flash">بطاقات كلمات</option><option value="school">جمل المدرسة والفصل</option><option value="interview">مقابلات العمل</option><option value="life">مواقف حياتية</option><option value="edtech">مصطلحات EdTech</option><option value="journey">خريطة الرحلة 24 أسبوع</option><option value="daily">الممارسة اليومية والسلسلة</option><option value="shadow">Shadowing الترديد</option><option value="pron">تدريبات النطق</option><option value="listen">استماع وفهم</option><option value="aiprompt">برومبتات تحدث AI</option></select>
 <p>تقدمك: <span id="xp">0</span> XP</p><progress id="bar" max="500" value="0"></progress></div>
 <div class="card" id="view"></div>
 <script>
@@ -14,13 +14,31 @@ const school=["Open your books to page ten.","Work in pairs, please.","What do y
 const interview=["I am a chemistry and science teacher with 14 years of experience.","I was Head of Chemistry and a mentor at a STEM school.","I trained more than 480 teachers over eight years.","I build AI tools for education, such as virtual labs.","I can work up to 20 hours per week in the evening.","My strength is making difficult science simple."];
 const life=["Could you repeat that, please?","How much does this cost?","I would like to book an appointment.","Excuse me, where is the station?","Thank you for your help.","I agree with you, but let me explain."];
 const edtech=["learning management system — نظام إدارة تعلم","adaptive learning — تعلم تكيفي","virtual laboratory — معمل افتراضي","learning analytics — تحليلات التعلم","gamification — تلعيب","blended learning — تعلم مدمج"];
+
+const weeks=Array.from({length:24},(_,i)=>{let ph=i<8?"B1→B2 أساسيات":i<16?"B2 توسع":"B2+→C1 إتقان";let foc=["الأزمنة","المبني للمجهول","الشرط","الكلام المنقول","الروابط","المفردات الأكاديمية","التعبيرات الاصطلاحية","الكتابة الرسمية"][i%8];return "الأسبوع "+(i+1)+": "+ph+" — "+foc});
+const shadowS=["Science helps us understand the world around us.","Good teachers ask questions that make students think.","Practice a little every day and you will improve.","Technology can make learning more interesting.","I believe every student can succeed with support."];
+const pairs=[["ship","sheep"],["live","leave"],["full","fool"],["bad","bed"],["think","sink"],["very","berry"]];
+const prompts=["Act as my English speaking partner. Ask me one question at a time about teaching science, correct my mistakes gently, and keep sentences short.","Interview me for a chemistry teacher job. Ask one question, wait for my answer, then give me a better version of my answer.","Talk with me about education technology for ten minutes. Use B2 vocabulary and explain new words in simple English."];
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}
+let shi=0;
+function extraShow(v){let h='';
+if(v=='journey'){let done=JSON.parse(localStorage.c1weeks||'[]');h='<h3>خريطة 24 أسبوع من B1 إلى C1</h3>'+weeks.map((w,i)=>'<p><label><input type="checkbox" '+(done.includes(i)?'checked':'')+' onchange="toggleWeek('+i+',this.checked)"> '+w+'</label></p>').join('')}
+if(v=='daily'){let today=new Date().toDateString();let d=JSON.parse(localStorage.c1daily||'{}');let tasks=["20 دقيقة تحدث","20 دقيقة استماع","15 دقيقة كلمات","15 دقيقة قراءة","10 دقائق كتابة","10 دقائق shadowing"];h='<h3>ممارسة اليوم</h3><p>سلسلة الأيام: '+(localStorage.c1streak||0)+' يوم</p>'+tasks.map((t,i)=>'<p><label><input type="checkbox" '+((d.date==today&&d.done&&d.done.includes(i))?'checked':'')+' onchange="dailyTask('+i+',this.checked)"> '+t+'</label></p>').join('')}
+if(v=='shadow'){let t=shadowS[shi%shadowS.length];h='<h3>اسمع وردد بصوت عالٍ مع الصوت</h3><p class="en">'+t+'</p><button onclick="speak(shadowS[shi%shadowS.length])">▶ اسمع</button> <button onclick="shi++;add(5);show()">جملة تالية +5 XP</button>'}
+if(v=='pron'){h='<h3>أزواج صوتية متقاربة — اسمع وكرر</h3>'+pairs.map(pr=>'<p class="en"><button onclick="speak(\''+pr[0]+'\')">🔊 '+pr[0]+'</button> <button onclick="speak(\''+pr[1]+'\')">🔊 '+pr[1]+'</button></p>').join('')+'<button onclick="add(10)">أنجزت النطق +10 XP</button>'}
+if(v=='listen'){let passage="Ahmed is a science teacher. He uses experiments and simulations to help his students understand chemistry. Every week, his students ask questions, test ideas, and explain their results.";h='<h3>استمع ثم أجب</h3><button onclick="speak(\''+passage+'\')">▶ تشغيل النص</button><p class="en">What does Ahmed use to help his students?</p>'+["Experiments and simulations","Only textbooks","Videos only"].map((o,i)=>'<button class="opt" onclick="ans(this,'+(i==0)+')">'+o+'</button>').join('')}
+if(v=='aiprompt'){h='<h3>انسخ برومبت والصقه في أي مساعد AI</h3>'+prompts.map((pr,i)=>'<p class="en">'+pr+'</p><button onclick="navigator.clipboard.writeText(prompts['+i+']);this.textContent=\'تم النسخ ✓\'">نسخ</button>').join('')}
+return h}
+function toggleWeek(i,on){let done=JSON.parse(localStorage.c1weeks||'[]');done=on?[...new Set([...done,i])]:done.filter(x=>x!=i);localStorage.c1weeks=JSON.stringify(done);if(on)add(15)}
+function dailyTask(i,on){let today=new Date().toDateString();let d=JSON.parse(localStorage.c1daily||'{}');if(d.date!=today)d={date:today,done:[]};d.done=on?[...new Set([...d.done,i])]:d.done.filter(x=>x!=i);localStorage.c1daily=JSON.stringify(d);if(on){add(5);if(d.done.length==6){let last=localStorage.c1lastday;let yest=new Date(Date.now()-864e5).toDateString();localStorage.c1streak=(last==yest?+localStorage.c1streak+1:1);localStorage.c1lastday=today;show()}}}
+
 let qi=0,ci=0;
 function list(a){return '<div class="en">'+a.map(s=>'<p>🔊 '+s+'</p>').join('')+'</div><button onclick="add(10)">أنجزت التدريب +10 XP</button>'}
 function show(){let v=$('sec').value,h='';
 if(v=='plan')h=plan.map(p=>'<h3>'+p[0]+'</h3><p>'+p[1]+'</p>').join('')+'<button onclick="add(20)">أنجزت يومي +20 XP</button>';
 if(v=='grammar'){let q=quiz[qi%quiz.length];h='<h3 class="en">'+q[0]+'</h3>'+q.slice(1,4).map((o,i)=>'<button class="opt" onclick="ans(this,'+(i==q[4])+')">'+o+'</button>').join('')}
 if(v=='flash'){let c=cards[ci%cards.length];h='<h2 class="en">'+c[0]+'</h2><p id="mean" style="display:none">'+c[1]+'</p><button onclick="document.getElementById(\'mean\').style.display=\'block\'">أظهر المعنى</button> <button onclick="ci++;add(5);show()">التالي</button>'}
-if(v=='school')h=list(school); if(v=='interview')h=list(interview); if(v=='life')h=list(life); if(v=='edtech')h=list(edtech);
+h=extraShow(v)||h; if(v=='school')h=list(school); if(v=='interview')h=list(interview); if(v=='life')h=list(life); if(v=='edtech')h=list(edtech);
 $('view').innerHTML=h}
 function ans(b,ok){b.className+=' '+(ok?'good':'bad');if(ok)add(10);setTimeout(()=>{qi++;show()},900)}
 add(0);show();
